@@ -129,7 +129,8 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .fxbr{flex-basis:100%;height:0}
 .flagRow{display:flex;gap:4px;overflow-x:auto;margin:4px 0 2px;padding-bottom:2px;align-items:center;font-size:12px}.flagRow>span{white-space:nowrap;font-weight:800;margin-right:2px}.flagRow button{flex:none;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;cursor:pointer}.flagRow button.on{background:#2864dc;color:#fff;border-color:transparent}
 .wread{background:#eef3ff;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:12.5px;line-height:1.5}.wread button{margin-top:4px}
-.sjnext{position:sticky;bottom:8px;z-index:4;margin-top:10px;background:#fffdf8;border:2px solid #e08a00;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:13.5px;line-height:1.55}.sjnext h4{margin:0 0 4px;font-size:15px}.sjnext .big{font-size:16px;font-weight:900;color:#a02a20}.sjnext .sm{font-size:12px;color:var(--ink2)}.sjnext .row{gap:6px;margin-top:8px}.sjnext .x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink2)}.fxn{min-width:72px;font-weight:800}
+.sjnext{position:sticky;bottom:8px;z-index:4;margin-top:10px;background:#fffdf8;border:2px solid #e08a00;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:13.5px;line-height:1.55}.sjnext h4{margin:0 0 4px;font-size:15px}.sjnext .big{font-size:16px;font-weight:900;color:#a02a20}.sjnext .sm{font-size:12px;color:var(--ink2)}.sjnext .row{gap:6px;margin-top:8px}.sjnext .nxbox{display:flex;gap:10px;align-items:flex-start}.sjnext .nxbox>svg{flex:1.45;min-width:0}.nxside{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.nxmv{font-size:17px;font-weight:900;color:#1d4fb0;line-height:1.25}.nxw{display:flex;gap:6px}.nxi{flex:1;display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #eadfcd;border-radius:10px;padding:5px 2px;text-align:center}.nxi b{font-size:15px;line-height:1.1}.nxi b small{font-size:10px}.nxi span{font-size:10.5px;color:var(--ink2);line-height:1.2}.nxp{font-size:34px;line-height:60px;height:60px;font-weight:900}
+.sjnext .x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink2)}.fxn{min-width:72px;font-weight:800}
 .fixSt{flex-basis:100%;font-size:12px;color:var(--ink2)}.fixSt b{color:#a02a20;font-size:12px;min-width:0}
 .btnrow{margin-top:6px;gap:5px;flex-wrap:nowrap}.btnrow .btn{flex:1 1 0;padding:5px 1px;white-space:nowrap;line-height:1.1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}.btnrow .bi{font-size:15px;line-height:1}   /* 아이콘 위, 글자 아래 — 좁은 화면에서도 글자가 잘리지 않게 */
 @media (max-width:480px){.btnrow .btn{font-size:12px;letter-spacing:-.5px}}
@@ -2218,18 +2219,46 @@ function readHTML(R, short){
   const fast = R.ryF != null && cm(R.ryF) >= 5 ? `<br><span class="sm">발마다 위아래로 ±${cm(R.ryF)} cm씩 튑니다 — 앞뒤 바람이 오락가락하거나 돌풍입니다</span>` : '';
   return `좌우: ${lat}<br>${hw}위아래: ${pr}${fast}${R.flagNote ? `<br><span class="sm">🚩 ${R.flagNote}</span>` : ''}${short ? '' : `<br><span class="sm">확실도: 좌우 ${R.confZ} · 위아래 ${R.confY} (최근 ${R.n}발)</span>`}`;
 }
+// 다음 발 그림: 오늘 쏜 자리(점) · 내 표(빨간 십자) → 다음 발(파란 점선 십자) 화살표, 옆에 읽은 바람
+function nextSVG(R){
+  const W = 210, H = 236, sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && c.z != null) sh.push(c); })); sh.sort((a, b) => (a.t || 0) - (b.t || 0));
+  const shots = sh.slice(-6), a0 = myAim(), nx = R.nx, pts = [a0, nx, ...shots.map(c => ({ z: c.z, y: c.y }))];
+  let z0 = Math.min(-TW / 2 - 0.4, ...pts.map(p => p.z - 0.35)), z1 = Math.max(TW / 2 + 0.4, ...pts.map(p => p.z + 0.35));
+  let y0 = Math.min(-0.3, ...pts.map(p => p.y - 0.35)), y1 = Math.max(TH + 0.3, ...pts.map(p => p.y + 0.35));
+  const k = Math.min(W / (z1 - z0), H / (y1 - y0)), zc = (z0 + z1) / 2, yc = (y0 + y1) / 2;
+  const X = z => W / 2 + (z - zc) * k, Y = y => H / 2 - (y - yc) * k, F = FACE;
+  const cross = (p, col, dash, lab, up) => { const x = X(p.z), y = Y(p.y); const sh2 = `<circle cx="${x}" cy="${y}" r="10"/><path d="M${x - 16} ${y}H${x - 5}M${x + 5} ${y}H${x + 16}M${x} ${y - 16}V${y - 5}M${x} ${y + 5}V${y + 16}"/>`; return `<g stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round">${sh2}</g><g stroke="${col}" stroke-width="2.8" fill="none" ${dash ? 'stroke-dasharray="4 3"' : ''} stroke-linecap="round">${sh2}</g><text x="${x + 18}" y="${y + (up ? -12 : 20)}" text-anchor="start" font-size="11.5" font-weight="900" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${lab}</text>`; };
+  const face = `<rect x="${X(-TW / 2)}" y="${Y(TH)}" width="${TW * k}" height="${TH * k}" fill="#f7f5ef" stroke="#bdb3a2"/><rect x="${X(-F.bandHalf)}" y="${Y(F.bandTop)}" width="${2 * F.bandHalf * k}" height="${(F.bandTop - F.bandBot) * k}" fill="#211c18"/><rect x="${X(-F.boxHalf)}" y="${Y(F.boxTop)}" width="${2 * F.boxHalf * k}" height="${(F.boxTop - F.boxBot) * k}" fill="#211c18"/><circle cx="${X(0)}" cy="${Y(CY)}" r="${F.r * k}" fill="#c8362b"/>`;
+  const dots = shots.map((c, i) => { const last = i === shots.length - 1, col = c.miss ? '#d9901a' : c.hit ? '#123d8a' : '#a8402c';
+    return `<circle cx="${X(c.z)}" cy="${Y(c.y)}" r="${last ? 7 : 4.5}" fill="${col}" stroke="#fff" stroke-width="${last ? 2.5 : 1.5}" opacity="${last ? 1 : 0.6}"/>${last ? `<text x="${X(c.z) + 11}" y="${Y(c.y) + 4}" font-size="11" font-weight="800" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">방금</text>` : ''}`; }).join('');
+  const moved = Math.hypot(nx.z - a0.z, nx.y - a0.y) > 0.03;
+  const arr = moved ? (() => { const x1 = X(a0.z), y1 = Y(a0.y), x2 = X(nx.z), y2 = Y(nx.y), an = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1), sx = x1 + Math.cos(an) * 12, sy = y1 + Math.sin(an) * 12, ex = x2 - Math.cos(an) * 13, ey = y2 - Math.sin(an) * 13;
+    return L < 28 ? '' : `<path d="M${sx} ${sy}L${ex} ${ey}" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><path d="M${sx} ${sy}L${ex} ${ey}" stroke="#2864dc" stroke-width="3.2" stroke-linecap="round"/><path d="M${ex + Math.cos(an) * 2} ${ey + Math.sin(an) * 2}L${ex - Math.cos(an) * 9 - Math.sin(an) * 6} ${ey - Math.sin(an) * 9 + Math.cos(an) * 6}L${ex - Math.cos(an) * 9 + Math.sin(an) * 6} ${ey - Math.sin(an) * 9 - Math.cos(an) * 6}Z" fill="#2864dc"/>`; })() : '';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;background:#e9eef2;border-radius:10px">${face}${dots}${arr}${cross(a0, '#c2362b', false, '내 표', nx.y < a0.y)}${moved ? cross(nx, '#2864dc', true, '다음 발', nx.y >= a0.y) : ''}</svg>`;
+}
+function windBig(R){   // 읽은 바람: 옆바람(+앞뒤) 화살표 + 누르는/올리는 칸
+  const w = { x: R.wx != null ? R.wx : 0, z: R.wz }, sp = Math.hypot(w.x, w.z), col = windCol(sp), L = 22, c = 30;
+  let a = '';
+  if (R.wzA == null && (R.wx == null || Math.abs(R.wx) < 0.2)) a = `<circle cx="${c}" cy="${c}" r="9" fill="none" stroke="#9a9184" stroke-width="3"/>`;
+  else { const vx = w.z / sp, vy = -w.x / sp;   // 위 = 과녁 쪽, 화살표 = 바람이 불어 가는 쪽
+    a = `<line x1="${c - vx * L}" y1="${c - vy * L}" x2="${c + vx * L * 0.35}" y2="${c + vy * L * 0.35}" stroke="${col}" stroke-width="6" stroke-linecap="round"/><path d="M${c + vx * L} ${c + vy * L}L${c + vx * 2 - vy * 11} ${c + vy * 2 + vx * 11}L${c + vx * 2 + vy * 11} ${c + vy * 2 - vx * 11}Z" fill="${col}"/>`; }
+  const sTxt = R.wzA == null ? `≤${R.Tz.toFixed(1)}` : sp.toFixed(1);
+  const pn = R.pressN, pc = pn > 0 ? '#e08a00' : '#2f6aa8';
+  return `<div class="nxw"><div class="nxi"><svg viewBox="0 0 60 60" width="60" height="60"><circle cx="30" cy="30" r="28" fill="#fff" stroke="#e1d8c8"/>${a}</svg><b style="color:${col}">${sTxt}<small> m/s</small></b><span>${R.wzA == null ? '옆바람 약함' : R.wz > 0 ? '왼바람' : '오른바람'}${R.wx != null && Math.abs(R.wx) >= 0.2 ? ` · ${R.wx < 0 ? '맞' : '뒷'}바람` : ''}</span></div>
+    <div class="nxi"><div class="nxp" style="color:${pn ? pc : '#9a9184'}">${pn > 0 ? '⬇' : pn < 0 ? '⬆' : '–'}</div><b style="color:${pn ? pc : '#9a9184'}">${pn ? Math.abs(pn) + '칸' : '0'}</b><span>${pn > 0 ? '누르는 바람' : pn < 0 ? '올리는 바람' : '누르는·올리는 없음'}</span></div></div>`;
+}
+let nxOpen = false;
 function renderNext(){
   const el = $('sjNext'); if (!el) return; const R = S.nextShow ? arrowRead() : null;
   if (!R) { el.hidden = true; return; }
-  const L = R.last.c, a0 = myAim(), mv = [cmS(R.nx.y - a0.y, '위로', '아래로'), cmS(R.nx.z - a0.z, '오른쪽으로', '왼쪽으로')].filter(Boolean).join(' · ');
-  const off = [cmS(L.y - CY, '위', '아래'), cmS(L.z, '오른쪽', '왼쪽')].filter(Boolean).join(' · ') || '홍심 가운데';
-  el.innerHTML = `<button class="x" id="nxClose" type="button" aria-label="닫기">×</button><h4>🎯 다음 발 제안</h4>
-    방금 화살: 홍심에서 <b>${off}</b><br>
-    ${mv ? `<span class="big">내 표를 ${mv}</span> <span class="sm">(${R.fz === 0.7 || R.fy === 0.7 ? '같은 쪽으로 몰려 70%' : '한 발이라 절반만'} 고침)</span>` : '<span class="big">내 표 그대로</span>'}
-    <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #e7d9bf">🌬 <b>화살로 읽은 바람</b><br>${readHTML(R)}</div>
-    <div class="row">${mv ? '<button class="btn red grow" id="nxMove" type="button">📌 이 자리로 내 표 옮기기</button>' : ''}<button class="btn grow" id="nxWind" type="button">🌬 읽은 바람 넣기</button></div>`;
+  const a0 = myAim(), mv = [cmS(R.nx.z - a0.z, '오른쪽', '왼쪽'), cmS(R.nx.y - a0.y, '위', '아래')].filter(Boolean).join(' · ');
+  el.innerHTML = `<button class="x" id="nxClose" type="button" aria-label="닫기">×</button><h4>🎯 다음 발</h4>
+    <div class="nxbox">${nextSVG(R)}<div class="nxside">${mv ? `<div class="nxmv">📌 ${mv}</div>` : '<div class="nxmv" style="color:#0b6b3d">내 표 그대로</div>'}${windBig(R)}<div class="sm">🏹 화살로 읽은 바람 · ${R.n}발</div></div></div>
+    ${nxOpen ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #e7d9bf">${readHTML(R)}<br><span class="sm">${R.fz === 0.7 || R.fy === 0.7 ? '같은 쪽으로 몰려 70%' : '한 발이라 절반만'} 고친 자리입니다.</span></div>` : ''}
+    <div class="row">${mv ? '<button class="btn red grow" id="nxMove" type="button">📌 옮기기</button>' : ''}<button class="btn grow" id="nxWind" type="button">🌬 바람 넣기</button><button class="btn" id="nxMore" type="button">${nxOpen ? '접기' : '자세히'}</button></div>`;
   el.hidden = false; S.nextSug = mv ? R.nx : null;
   $('nxClose').onclick = () => { S.nextShow = false; S.nextSug = null; saveS(); renderNext(); draw(); };
+  $('nxMore').onclick = () => { nxOpen = !nxOpen; renderNext(); };
   if ($('nxMove')) $('nxMove').onclick = () => { P.fixZ = R.nx.z; P.fixY = R.nx.y; saveP(); S.nextShow = false; S.nextSug = null; saveS(); renderNext(); renderFix(); syncSliders(); draw(); toast(`내 표를 ${mv} 옮겼습니다`); };
   $('nxWind').onclick = () => applyRead(R);
 }
