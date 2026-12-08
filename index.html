@@ -868,7 +868,9 @@ const vsOf = c => c.t && c.t < SEP_T ? (c.vs || 0) : 0;
 const fkw = () => P.fixKw ?? P.kw, fkx = () => P.fixKx ?? P.kx;
 const fixK = w => { const sp = Math.hypot(w.x, w.z); return sp <= fixT() ? 0 : (sp - fixT()) / sp; };
 // 안내 자리: 지금 바람·기압·공기밀도라면 내 표를 어디로 옮기면 좋은지 (표를 옮기지는 않는다)
-const sugg = () => { const w = effW(), f = fixC(); return { z: f.z - fkw() * exW(w.z, fixTz()), y: f.y - fkx() * exW(w.x, fixTx()) }; };
+const sugg = () => { const w = effW(), f = fixC(); return { z: f.z - fkw() * exW(w.z, fixTz()), y: f.y + pShift() + pwShift() - fkx() * exW(w.x, fixTx()) }; };
+// 바람 추천 자리: 습사 전, 내가 넣은 바람으로 기본표에서 계산한 조준점. 화살 기록으로 '다음 발'이 생기면 그쪽을 따르고 이건 숨긴다
+const windSug = () => { if (S.nextSug) return null; const w = effW(), a = myAim(), g = sugg(); if (Math.hypot(w.x, w.z) < 0.05 && !pTotN()) return null; return Math.hypot(g.z - a.z, g.y - a.y) > 0.03 ? g : null; };
 const aim = () => { const w = effW();
   if (isFix()) return myAim();
   const c = center0(); return { z: c.z - P.kw * w.z, y: c.y - P.kx * w.x }; };   // 바람이 불어오는 쪽으로   // 바람이 불어오는 쪽으로
@@ -971,6 +973,9 @@ function draw(){
     S.shots.forEach((p, i) => { g.fillStyle = '#123d8a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(p.z), Y(p.y), 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, X(p.z), Y(p.y) + 0.5); });
   } else if (basePick) { mark(g, X(P.baseZ || 0), Y(P.baseY), '#1f5fbf', '기준표 (바람 없을 때)'); }
   else { try { updDotLeg(); } catch (e) {} drawPungi(g, X, Y, s); drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '내 표');
+    { const ws = windSug(); if (ws) { const nx = X(ws.z), ny = Y(ws.y); g.save(); g.setLineDash([3, 3]); g.lineWidth = 2.2; g.strokeStyle = '#7b3fc4';
+      g.beginPath(); g.arc(nx, ny, 11, 0, Math.PI * 2); g.moveTo(nx - 16, ny); g.lineTo(nx + 16, ny); g.moveTo(nx, ny - 16); g.lineTo(nx, ny + 16); g.stroke(); g.setLineDash([]);
+      g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText('바람 추천', nx, ny - 20); g.fillStyle = '#5b2a9a'; g.fillText('바람 추천', nx, ny - 20); g.restore(); } }
     if (S.nextSug && Math.hypot(S.nextSug.z - a.z, S.nextSug.y - a.y) > 0.03) { const nx = X(S.nextSug.z), ny = Y(S.nextSug.y); g.save(); g.setLineDash([3, 3]); g.lineWidth = 2.2; g.strokeStyle = '#2864dc';
       g.beginPath(); g.arc(nx, ny, 11, 0, Math.PI * 2); g.moveTo(nx - 16, ny); g.lineTo(nx + 16, ny); g.moveTo(nx, ny - 16); g.lineTo(nx, ny + 16); g.stroke(); g.setLineDash([]);
       g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText('다음 발', nx, ny - 20); g.fillStyle = '#1d4fb0'; g.fillText('다음 발', nx, ny - 20); g.restore(); }
@@ -1506,7 +1511,9 @@ function renderFix(){
   $('pickBtn').innerHTML = '<span class="bi">📌</span>내 표 놓기'; $('pickBtn').title = '과녁에서 내 표 자리를 손가락으로 놓기';
   const w = effW(), sp = Math.hypot(w.x, w.z), T = fixT(), pn = pTotN();
   $('wSum').innerHTML = `${sp < 0.05 ? '바람 없음' : `${windWords(S.w)} · ${sp.toFixed(1)} m/s`}<small>${pn ? `${pn > 0 ? '⬇ 누르는' : '⬆ 올리는'} 바람 ${Math.abs(pn)}칸` : '누르는·올리는 바람 없음'}${S.wAuto && Math.abs(S.wAuto.x - S.w.x) < 0.05 && Math.abs(S.wAuto.z - S.w.z) < 0.05 ? ' · 🏹 화살로 읽음' : ''}</small>`;
-  $('wBadge').innerHTML = $('wSum').innerHTML;
+  { const ws = windSug(), m0 = myAim(); let extra = '';
+    if (ws) { const dz = cm(ws.z - m0.z), dy = cm(ws.y - m0.y); extra = `<small style="color:#5b2a9a;font-weight:800">🟣 바람 추천: 내 표에서 ${[dy && `${dy > 0 ? '위' : '아래'} ${Math.abs(dy)}`, dz && `${dz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(dz)}`].filter(Boolean).join(' · ')} cm</small>`; }
+    $('wBadge').innerHTML = $('wSum').innerHTML + extra; }
   $('fixZv').textContent = `${fixTz().toFixed(1)} m/s`; $('fixXv').textContent = `${fixTx().toFixed(1)} m/s`;
   const m = myAim(), g = sugg(), dz = cm(g.z - m.z), dy = cm(g.y - m.y);
   const mv = [dy && `${dy > 0 ? '위로' : '아래로'} ${Math.abs(dy)} cm`, dz && `${dz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(dz)} cm`].filter(Boolean).join(', ');
@@ -1585,7 +1592,7 @@ let pm = null;
 function pmDraw(){
   const W = 360, H = 400, a = pm.p, o = pm.o, ns = S.nextSug, sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && c.z != null) sh.push(c); }));
   // 보이는 범위: 과녁 둘레 기본 범위 + 내 표·원래 자리·다음 발이 모두 들어오게 넓힌다 (멀리 옮겨도 화면 밖으로 안 나감)
-  const pts = [a, o, ...(ns ? [ns] : [])], mg = 0.7;
+  const wsg = ns ? null : windSug(), pts = [a, o, ...(ns ? [ns] : []), ...(wsg ? [wsg] : [])], mg = 0.7;
   let zl = Math.min(-1.6, ...pts.map(q => q.z - mg)), zr = Math.max(1.6, ...pts.map(q => q.z + mg)), yb = Math.min(-0.6, ...pts.map(q => q.y - mg)), yt = Math.max(TH + 0.6, ...pts.map(q => q.y + mg));
   const k = Math.min(W / (zr - zl), H / (yt - yb)), zc = (zl + zr) / 2, yc = (yb + yt) / 2, z0 = zc - W / 2 / k, z1 = zc + W / 2 / k;
   const X = z => (z - z0) * k, Y = y => H / 2 - (y - yc) * k, F = FACE;
@@ -1597,14 +1604,14 @@ function pmDraw(){
   sh.slice(-10).forEach(c => { g += `<circle cx="${X(clamp(c.z, z0 + .05, z1 - .05))}" cy="${Y(c.y)}" r="5" fill="${c.miss ? '#d9901a' : c.hit ? '#123d8a' : '#a8402c'}" stroke="#fff" stroke-width="1.5" opacity=".75"/>`; });
   const cross = (p, col, dash, lab, w = 2.8) => { const x = X(p.z), y = Y(p.y), d = `<circle cx="${x}" cy="${y}" r="13"/><path d="M${x - 22} ${y}H${x - 6}M${x + 6} ${y}H${x + 22}M${x} ${y - 22}V${y - 6}M${x} ${y + 6}V${y + 22}"/>`;
     return `<g stroke="#fff" stroke-width="${w + 3}" fill="none" stroke-linecap="round">${d}</g><g stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash ? 'stroke-dasharray="5 4"' : ''}>${d}</g>${lab ? `<text x="${x + 24}" y="${y - 10}" font-size="13" font-weight="900" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${lab}</text>` : ''}`; };
-  if (ns) g += cross(ns, '#2864dc', true, '다음 발');
+  if (ns) g += cross(ns, '#2864dc', true, '다음 발'); else { const ws = windSug(); if (ws) g += cross(ws, '#7b3fc4', true, '바람 추천'); }
   if (Math.hypot(o.z - a.z, o.y - a.y) > 0.01) g += cross(o, 'rgba(194,54,43,.45)', true, '');
   g += cross(a, '#c2362b', false, '내 표', 3.2) + `<circle cx="${X(a.z)}" cy="${Y(a.y)}" r="2.5" fill="#c2362b"/>`;
   $('pmBox').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`; pm.k = k; pm.W = W;
   const dz = cm(a.z), dy = cm(a.y - CY), mz = cm(a.z - o.z), my = cm(a.y - o.y);
   $('pmInfo').innerHTML = `홍심에서 ${[dy && `${dy > 0 ? '위' : '아래'} ${Math.abs(dy)} cm`, dz && `${dz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(dz)} cm`].filter(Boolean).join(' · ') || '가운데'}${mz || my ? ` <span style="opacity:.75">(옮김 ${[my && `${my > 0 ? '위' : '아래'} ${Math.abs(my)}`, mz && `${mz > 0 ? '오른' : '왼'} ${Math.abs(mz)}`].filter(Boolean).join(' · ')} cm)</span>` : ''}`;
 }
-function openPinMag(){ if (pickOn) setPick(false); const m = myAim(); pm = { p: { ...m }, o: { ...m } }; $('pmNext').hidden = !S.nextSug; $('pinMag').hidden = false; pmDraw(); }
+function openPinMag(){ if (pickOn) setPick(false); const m = myAim(); pm = { p: { ...m }, o: { ...m } }; const ws = windSug(); $('pmNext').hidden = !S.nextSug && !ws; $('pmNext').textContent = S.nextSug ? '🔵 다음 발 자리로' : '🟣 바람 추천 자리로'; $('pinMag').hidden = false; pmDraw(); }
 const pmSet = (z, y) => { pm.p = { z: Math.round(clamp(z, -3, 3) * 1000) / 1000, y: Math.round(clamp(y, -3, 8) * 1000) / 1000 }; pmDraw(); };
 (() => { const box = $('pmBox'); let st = null;
   box.addEventListener('pointerdown', e => { if (!pm) return; e.preventDefault(); box.setPointerCapture(e.pointerId); st = { x: e.clientX, y: e.clientY, p: { ...pm.p }, sc: pm.W / box.getBoundingClientRect().width, k: pm.k }; });
@@ -1615,7 +1622,7 @@ const pmSet = (z, y) => { pm.p = { z: Math.round(clamp(z, -3, 3) * 1000) / 1000,
 let pmS = 0.02; $('pmStep').onclick = e => { e.stopPropagation(); pmS = pmS === 0.02 ? 0.1 : pmS === 0.1 ? 0.5 : 0.02; $('pmStep').textContent = `${Math.round(pmS * 100)} cm`; };
 $('pinMag').querySelector('.pmPad').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b || !pm) return; const d = b.dataset.d, s2 = pmS;
   pmSet(pm.p.z + (d === 'r' ? s2 : d === 'l' ? -s2 : 0), pm.p.y + (d === 'u' ? s2 : d === 'd' ? -s2 : 0)); });
-$('pmNext').onclick = () => { if (S.nextSug) pmSet(S.nextSug.z, S.nextSug.y); };
+$('pmNext').onclick = () => { const t = S.nextSug || windSug(); if (t) pmSet(t.z, t.y); };
 $('pmCancel').onclick = () => { $('pinMag').hidden = true; pm = null; };
 $('pmOk').onclick = () => { if (!pm) return; const mz = cm(pm.p.z - pm.o.z), my = cm(pm.p.y - pm.o.y);
   P.fixZ = Math.round(pm.p.z * 100) / 100; P.fixY = Math.round(pm.p.y * 100) / 100; saveP();
