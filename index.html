@@ -2296,7 +2296,11 @@ function arrowRead(){
   // 깃발 방향이 있으면: 앞뒤 바람 = 옆바람 × (앞뒤 성분 ÷ 옆 성분)
   let wx = null, flagNote = '';
   if (S.flag != null) { const a = S.flag * Math.PI / 180, ux = -Math.cos(a), uz = -Math.sin(a);
-    if (Math.abs(uz) < 0.3) flagNote = '깃발이 거의 앞뒤라 옆으로 밀린 양으로는 앞뒤 세기를 알기 어렵습니다';
+    if (Math.abs(uz) < 0.3) {   // 깃발이 거의 앞뒤(맞바람·뒷바람): 위아래로 꾸준히 벗어난 몫을 앞뒤 바람으로 본다
+      const want = Math.sign(ux);   // 맞바람(ux<0)이면 화살이 아래로, 뒷바람이면 위로 가야 맞다
+      if (Math.abs(ryM) < 0.06) wx = 0;
+      else if (Math.sign(ryM) === want) wx = want * (Tx + Math.abs(ryM) / kx);
+      else flagNote = `깃발은 ${ux < 0 ? '맞바람' : '뒷바람'}인데 화살은 ${ryM < 0 ? '아래' : '위'}로 갔습니다 — 위아래 몫은 누르는·올리는 바람으로 봅니다`; }
     else if (wzA == null) { wx = 0; flagNote = '옆으로 거의 안 밀려 바람이 약한 것으로 봅니다'; }
     else if (Math.sign(uz) !== Math.sign(wz)) flagNote = '깃발 방향과 화살이 밀린 쪽이 반대입니다 — 깃발 방향을 다시 확인해 보세요';
     else { const sp = wz / uz; wx = ux * sp; } }
