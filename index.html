@@ -431,7 +431,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
         <li><b>↔ 좌우 바람 · ↕ 앞뒤 바람</b>을 따로 정합니다 (− + 로 0.5 m/s씩). 그 방향 바람이 이 세기까지는 내 표 그대로, 그보다 세면 넘친 만큼만 <b>안내</b>합니다. 옆바람엔 강하고 맞바람엔 약한 사람처럼 두 방향 영향이 다를 때 씁니다.</li>
         <li>과녁의 <b style="color:#e08a00">주황 ◎ 안내</b> = 지금 바람·기압·공기밀도라면 옮겨 볼 만한 자리입니다. 옮길지는 직접 정하고, 옮기려면 📌 내 표 놓기로 다시 놓습니다.</li>
         <li><b>〰 안내선</b>: ⚙ 기본표 자리에 <b>고정</b>되어 있어 📌 내 표를 옮겨도 따라 움직이지 않습니다. 가운데 초록 원 = 안 옮겨도 되는 구간, 바깥 고리 숫자 = 그 바람(m/s)일 때 안내 자리, 주황 점선 = 지금 바람이면 안내 자리가 가는 길.</li>
-        <li><b>📈 내 기록으로 안내선</b>: 일시천금에 남은 발마다의 바람·겨눈 표·맞은 자리로 <b>몇 m/s까지 안 밀리는지</b>, <b>그 뒤로 1 m/s마다 얼마나 밀리는지</b>, 평소 버릇을 찾아 안내선을 다시 그립니다. 맞은 자리에 놓은 발이 10발 이상(약한 바람·센 바람 섞어서) 있어야 하고, 쌓일수록 정확해집니다.</li>
+        <li><b>📈 내 기록으로 안내선</b> (일시천금의 <b>📈 간격 맞추기</b>와 같음): 일시천금에 남은 발마다의 바람·겨눈 표·맞은 자리로 <b>몇 m/s까지 안 밀리는지</b>, <b>그 뒤로 1 m/s마다 얼마나 밀리는지</b>, 평소 버릇을 찾아 안내선을 다시 그립니다. 맞은 자리에 놓은 발이 10발 이상(약한 바람·센 바람 섞어서) 있어야 하고, 쌓일수록 정확해집니다.</li>
       </ul>
     </details></section>
     <section data-i="2" hidden>
@@ -532,7 +532,8 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
-      <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button><button class="btn grow" id="sjFit">📈 간격 맞추기</button></div>
+      <div class="hint" id="sjFitNote" style="margin:6px 2px 0"></div>
       <div class="hint" style="margin-top:6px">습사는 기록할 때마다 이 기기에 날짜별로 자동 저장됩니다.</div>
     </div>
   </div>
@@ -582,7 +583,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 </div>
 <div class="veil" id="vFixL" hidden>
   <div class="sheet" style="max-width:390px">
-    <h2>내 기록으로 안내선 만들기</h2>
+    <h2>내 기록으로 간격·안내선 맞추기</h2>
     <div id="fixLBody" style="font-size:14px;line-height:1.6"></div>
     <div class="row" id="fixLBtns" style="margin-top:12px"><button class="btn red grow" id="fixLAll" type="button">모두 적용</button><button class="btn grow" id="fixLGap" type="button">안내선만</button></div>
     <button class="btn" id="fixLClose" type="button" style="width:100%;margin-top:8px">닫기</button>
@@ -1461,6 +1462,7 @@ function fixFit(D){
   return { Tz: z.T, Tx: x.T, kz: z.k, kx: x.k, cz: z.c, cy: x.c, sz: z.sxx, sy: x.sxx, e: z.e + x.e, rms: Math.sqrt((z.e + x.e) / D.length / 2) };
 }
 let fixRes = null;
+$('sjFit').onclick = () => $('fixLearn').onclick();
 $('fixLearn').onclick = () => {
   const D = fixData(), body = $('fixLBody'); $('vFixL').hidden = false;
   const strong = D.filter(d => d.sp >= 2).length, top = D.length ? Math.max(...D.map(d => d.sp)) : 0;
@@ -1474,15 +1476,15 @@ $('fixLearn').onclick = () => {
     <li><b>좌우 바람 ${r.Tz.toFixed(1)} m/s · 앞뒤 바람 ${r.Tx.toFixed(1)} m/s까지</b>는 화살이 거의 같은 곳에 갑니다${spread != null ? ` (흩어짐 약 ±${spread} cm)` : ''}.</li>
     <li>그보다 세면 1 m/s 넘을 때마다 <b>좌우 바람에 ${Math.abs(cmz)} cm · 앞뒤 바람에 ${Math.abs(cmx)} cm</b>씩 밀립니다.</li>
     <li>평소 겨눈 자리보다 <b>${cm(r.cy) >= 0 ? '위' : '아래'} ${Math.abs(cm(r.cy))} cm, ${cm(r.cz) >= 0 ? '오른쪽' : '왼쪽'} ${Math.abs(cm(r.cz))} cm</b>에 맞습니다.</li></ul>
-    <b>모두 적용</b>: 위 값으로 안내선을 다시 그리고, 안내선 기준 자리도 버릇만큼 반대로 옮깁니다.<br><b>안내선만</b>: 기준 자리는 그대로 두고 고정 범위·간격만 바꿉니다.<br><span class="hint">내 표는 어느 쪽이든 그대로입니다.</span>
+    <b>모두 적용</b>: '같은 표' 바람 세기(좌우·앞뒤)와 1 m/s당 간격(⚙ 좌우·앞뒤 간격)을 위 값으로 바꾸고, 안내선 기준 자리도 버릇만큼 반대로 옮깁니다.<br><b>안내선만</b>: 기준 자리는 그대로 두고 '같은 표' 세기와 간격만 바꿉니다.<br><span class="hint">내 표는 어느 쪽이든 그대로입니다.</span>
     ${ok ? '' : '<br><span class="hint" style="color:#b5532a">아직 기록이 적거나 센 바람 기록이 적어 참고용입니다. 쌓일수록 정확해집니다.</span>'}`;
 };
 const fixApply = all => { const r = fixRes; if (!r) return;
-  P.fixTz = r.Tz; P.fixTx = r.Tx; if (r.sz > 0.5) P.fixKw = Math.round(clamp(r.kz, 0, 1.5) * 100) / 100; if (r.sy > 0.5) P.fixKx = Math.round(clamp(r.kx, 0, 1.5) * 100) / 100;
+  P.fixTz = r.Tz; P.fixTx = r.Tx; if (r.sz > 0.5) P.kw = Math.round(clamp(r.kz, 0.05, 0.5) * 100) / 100; if (r.sy > 0.5) P.kx = Math.round(clamp(r.kx, 0.05, 0.5) * 100) / 100; delete P.fixKw; delete P.fixKx;   // ⚙ 좌우·앞뒤 간격에 그대로 넣는다
   P.fixFit = { cz: r.cz, cy: r.cy, n: fixData().length, at: Date.now() };
   if (all) { P.gdOz = Math.round(((P.gdOz || 0) - r.cz) * 100) / 100; P.gdOy = Math.round(((P.gdOy || 0) - r.cy) * 100) / 100; }
   saveP(); guide = true; try { localStorage.setItem('gukgung1-guide', '1'); } catch (e) {} $('guideBtn').style.opacity = 1;
-  $('vFixL').hidden = true; renderFix(); syncSliders(); renderWxCard(); draw();
+  $('vFixL').hidden = true; try { renderPers(); } catch (e) {} renderFix(); syncSliders(); renderWxCard(); draw(); try { renderSheet(); } catch (e) {}
   toast(`내 기록 안내선: 좌우 ${r.Tz.toFixed(1)} · 앞뒤 ${r.Tx.toFixed(1)} m/s까지 같은 표${all ? ' · 안내선 기준 자리도 고쳤습니다' : ''}`); };
 $('fixLAll').onclick = () => fixApply(true); $('fixLGap').onclick = () => fixApply(false); $('fixLClose').onclick = () => { $('vFixL').hidden = true; };
 let pickOn = false, pickDrag = false;
@@ -2155,7 +2157,9 @@ function rowWind(row){
   const f = ws[0], l = ws[ws.length - 1], ch = Math.abs(f.x - l.x) > 0.25 || Math.abs(f.z - l.z) > 0.25;
   return `<span class="rw">${windIcon(f)}${ch ? '<i title="순 중간에 바람을 바꿈">↻</i>' : ''}</span>`;   // 순에 들어갈 때의 바람 (중간에 바꿨으면 ↻)
 }
-function renderSheet(){
+function updFitNote(){ const el = $('sjFitNote'); if (!el) return; let n = 0; try { n = fixData().length; } catch (e) {} const used = (P.fixFit && P.fixFit.n) || 0, nw = n - used;
+  el.innerHTML = n < 10 ? `간격 맞추기에 쓸 기록 ${n}발 / 10발 (맞은 자리에 놓은 발만, 약한·센 바람 섞어서)` : nw >= 10 || !P.fixFit ? `📈 새 기록 <b>${P.fixFit ? nw : n}발</b>이 쌓였습니다 — <b>📈 간격 맞추기</b>를 눌러 보세요` : `마지막으로 맞춘 뒤 새 기록 ${nw}발 (10발 쌓이면 다시 알려 드립니다)`; }
+function renderSheet(){ updFitNote();
   const dt = new Date(S.date + 'T00:00:00');
   $('sjDate').textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 습사일지`;
   fitSheet(); let hits = 0, shots = 0, misses = 0, missHits = 0; const nc = nextCell();
