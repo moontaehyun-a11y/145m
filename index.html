@@ -560,7 +560,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
       <details class="sjtipd"><summary>ⓘ 기록하는 방법</summary><div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>⚠️ 실수한 발은 떠오른 화면 아래 <b>실수 칸</b>에 놓으세요 (MISS · 적중률에서 뺌)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div></details>
       <div class="sjnext" id="sjNext" hidden></div>
       <table class="sjt" id="sjTbl"></table>
-      <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
+      <div class="hint" style="margin-top:8px">습사 칸을 <b>길게 누르면</b> 과녁이 크게 떠오릅니다. 맞은 자리에 놓고 손을 떼면 기록되고, 아래 칸에 놓으면 위치 모름·실수로 기록됩니다. 기록된 칸을 <b>짧게 누르면</b> 지워집니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo" hidden>↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
       <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button><button class="btn grow" id="sjFit">📈 간격 맞추기</button></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" id="sjExp">📸 기록 이미지 저장</button></div>
@@ -1275,7 +1275,7 @@ function placeNudges(){
   // 실제 화면에서 위 카드·아래 판의 자리를 재서, 버튼이 슬라이더 판이나 날씨 카드를 덮지 않게 그 사이에만 둔다
   const st = cv.getBoundingClientRect(), w = st.width;
   const top = 8;
-  const panTop = Math.min($('pAim').getBoundingClientRect().top - st.top, st.height) - 8;
+  const panTop = st.height - 8;   // 설정 패널은 창으로만 열리므로 과녁 화면 맨 아래까지 씀
   const BH = 50, midY = top + (panTop - top) / 2 - BH / 2;
   const by = Math.max(top + BH + 6, panTop - BH);   // 아래 줄 (뒷바람·기압풍)
   $('nU').style.cssText = `left:${w / 2 - 26}px;top:${top}px`;
@@ -1575,7 +1575,7 @@ function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on);  if 
 $('pickBtn').onclick = () => setPick(!pickOn); $('pinTab').onclick = () => openPinMag();
 // 🚩 바람 설정: 과녁 왼쪽 위 탭 → 바람 설정 패널을 띄운다 (패널을 잠시 이 창으로 옮김)
 $('flagTab').onclick = () => { $('vWindSlot').appendChild($('pAim')); setTab('wind'); $('vWind').hidden = false; };
-const closeWind = () => { const sl = $('pAimSlot'); sl.parentNode.insertBefore($('pAim'), sl); $('vWind').hidden = true; placeNudges(); draw(); };
+const closeWind = () => { $('vWind').hidden = true; placeNudges(); draw(); };
 $('vWindClose').onclick = closeWind; $('vWind').addEventListener('click', e => { if (e.target === $('vWind')) closeWind(); });
 // ---------- 내 표 놓기: 크게 보며 미세 조정 (기록할 때 돋보기처럼) ----------
 let pm = null;
@@ -3532,7 +3532,8 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   try { const lb = (id, t) => { const e = document.querySelector(`label[for="${id}"]`); if (e) e.textContent = t; }; lb('kP', '누르는 1칸'); lb('kPL', '올리는 1칸'); } catch (e) {}
   try { ['kR', 'rhoHint', 'wxModel', 'wxModelHint'].forEach(id => { const e = $(id); if (e) (e.closest('.sl') || e).style.display = 'none'; });
     document.querySelectorAll('#vPers .pbt').forEach(e => { if (/날씨 모델/.test(e.textContent)) e.style.display = 'none'; if (/기압과 바람에/.test(e.textContent)) e.textContent = '바람에 밀리는 정도(간격)와 누르는·올리는 바람 한 칸의 크기를 조절합니다. 📈 간격 맞추기로 기록에서 자동으로 맞출 수 있습니다.'; }); } catch (e) {}
-  setTimeout(() => { try { const sl = $('pAimSlot'); sl.parentNode.insertBefore($('pAim'), sl); if (S.step !== 2) setStep(2); else { $('pAim').hidden = false; } renderSheet(); renderFix(); placeNudges(); draw(); } catch (e) { console.error(e); } }, 0);
+  setTimeout(() => { try { $('vWindSlot').appendChild($('pAim'));   // 설정 패널은 🚩 바람 설정 탭을 눌렀을 때만 (창 안에서)
+ if (S.step !== 2) setStep(2); else { $('pAim').hidden = false; } renderSheet(); renderFix(); placeNudges(); draw(); } catch (e) { console.error(e); } }, 0);
   window.afterIntro(() => {
     if ($('vTer').hidden) return;
     window.showMotto && window.showMotto('선찰지형', true);
