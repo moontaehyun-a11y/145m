@@ -1004,7 +1004,7 @@ function drawFixGuide(g, X, Y, s){
 }
 // 과녁 옆 풍기 (네모 깃발): 옆바람 = 옆으로, 누르는 바람 = 아래로 비스듬히(올리는 바람은 위로), 뒷바람 = 멀어지며 끝이 작아지고 맞바람 = 다가오며 끝이 커진다
 function drawPungi(g, X, Y, s){
-  const w = effW(), sp = Math.hypot(w.x, w.z), px = X(-TW / 2 - 0.55), base = Y(0), top = Y(TH + 0.9), fh = Math.max(12, 0.42 * s);
+  const w = effW(), sp = Math.hypot(w.x, w.z), px = X(-TW / 2 - 0.95), base = Y(0), top = Y(TH + 0.9), fh = Math.max(12, 0.42 * s);
   g.save(); g.strokeStyle = '#5a5148'; g.lineWidth = Math.max(2, 0.04 * s); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, base); g.lineTo(px, top - 2); g.stroke();
   g.fillStyle = '#5a5148'; g.beginPath(); g.arc(px, top - 2, Math.max(2.5, 0.05 * s), 0, Math.PI * 2); g.fill();
   const col = sp < 0.1 ? '#9a9184' : windCol(sp), pn = (typeof pTotN === 'function' ? pTotN() : 0);
