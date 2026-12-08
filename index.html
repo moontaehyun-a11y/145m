@@ -428,7 +428,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
         <li><b>📌 내 표 놓기</b>를 누르고 과녁에서 평소 보는 자리를 누르거나 끕니다. 이 자리가 <b>내 표</b>이고, 바람을 바꿔도 그대로입니다. 일시천금에도 이 자리가 기록됩니다.</li>
         <li><b>바람 − 3.0 m/s +</b>: 바람이 이 세기까지는 내 표 그대로, 그보다 세면 넘친 만큼 <b>안내</b>합니다.</li>
         <li>과녁의 <b style="color:#e08a00">주황 ◎ 안내</b> = 지금 바람·기압·공기밀도라면 옮겨 볼 만한 자리입니다. 옮길지는 직접 정하고, 옮기려면 📌 내 표 놓기로 다시 놓습니다.</li>
-        <li><b>〰 안내선</b>: 내 표 둘레 초록 원 = 안 옮겨도 되는 구간, 바깥 고리 숫자 = 그 바람(m/s)일 때 안내 자리, 주황 점선 = 지금 바람이면 안내 자리가 가는 길.</li>
+        <li><b>〰 안내선</b>: ⚙ 기본표 자리에 <b>고정</b>되어 있어 📌 내 표를 옮겨도 따라 움직이지 않습니다. 가운데 초록 원 = 안 옮겨도 되는 구간, 바깥 고리 숫자 = 그 바람(m/s)일 때 안내 자리, 주황 점선 = 지금 바람이면 안내 자리가 가는 길.</li>
         <li><b>📈 내 기록으로 안내선</b>: 일시천금에 남은 발마다의 바람·겨눈 표·맞은 자리로 <b>몇 m/s까지 안 밀리는지</b>, <b>그 뒤로 1 m/s마다 얼마나 밀리는지</b>, 평소 버릇을 찾아 안내선을 다시 그립니다. 맞은 자리에 놓은 발이 10발 이상(약한 바람·센 바람 섞어서) 있어야 하고, 쌓일수록 정확해집니다.</li>
       </ul>
     </details></section>
@@ -808,7 +808,9 @@ const effW = () => (window.terrainWind && P.useTerrain !== false && window.terra
 const isFix = () => true;   // 버전1: 표는 늘 내가 놓은 자리 (바람과 분리)
 const myAim = () => ({ z: P.fixZ ?? (P.baseZ || 0), y: P.fixY ?? P.baseY });
 const fixT = () => P.fixT ?? 3;
-const fixC = () => { const m = myAim(); return { z: m.z, y: m.y + pShift() + dShift() + pwShift() }; };
+// 안내선 기준 자리: 내 표와 상관없이 고정 (⚙ 기본표, 내 기록 '모두 적용'으로만 바뀜) + 기압·공기밀도·누르는/올리는 바람
+const gdA = () => ({ z: (P.baseZ || 0) + (P.gdOz || 0), y: P.baseY + (P.gdOy || 0) });   // 기본표 + 내 기록 버릇 보정
+const fixC = () => { const m = gdA(); return { z: m.z, y: m.y + pShift() + dShift() + pwShift() }; };
 const fkw = () => P.fixKw ?? P.kw, fkx = () => P.fixKx ?? P.kx;
 const fixK = w => { const sp = Math.hypot(w.x, w.z); return sp <= fixT() ? 0 : (sp - fixT()) / sp; };
 // 안내 자리: 지금 바람·기압·공기밀도라면 내 표를 어디로 옮기면 좋은지 (표를 옮기지는 않는다)
@@ -1383,7 +1385,7 @@ function briefing(){
   }
   if (isFix()) { const sp = Math.hypot(ew.x, ew.z), T = fixT(), f = fixC(), a2 = aim(), mz = cm(a2.z - f.z), my = cm(a2.y - f.y);
     const g2 = sugg(), m2 = myAim(), gy = cm(g2.y - m2.y), gz = cm(g2.z - m2.z), mvs = [gy && `${gy > 0 ? '위로' : '아래로'} ${Math.abs(gy)} cm`, gz && `${gz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(gz)} cm`].filter(Boolean).join(', ');
-    out.push(!mvs ? `바람 ${T.toFixed(1)} m/s 이하라 <b>내 표 그대로</b> 겨냥하면 됩니다.` : `<b>안내</b>: ${sp > T ? `바람이 ${T.toFixed(1)} m/s를 ${(sp - T).toFixed(1)} m/s 넘어` : '기압·공기밀도 때문에'} 내 표에서 <b>${mvs}</b> 옮기는 것을 생각해 보세요. 표는 <b>📌 내 표 놓기</b>로 직접 옮깁니다.`);
+    out.push(!mvs ? `바람 ${T.toFixed(1)} m/s 이하라 <b>내 표 그대로</b> 겨냥하면 됩니다.` : `<b>안내</b>: ${sp > T ? `바람이 ${T.toFixed(1)} m/s를 ${(sp - T).toFixed(1)} m/s 넘었습니다. ` : Math.abs(cm(pShift() + dShift() + pwShift())) >= 1 ? '기압·공기밀도·누르는/올리는 바람 몫이 있습니다. ' : ''}안내 자리는 내 표에서 <b>${mvs}</b>에 있습니다. 옮길지는 직접 정하고, 옮기려면 <b>📌 내 표 놓기</b>로 다시 놓으세요.`);
     return out.join(' '); }
   const a = aim(), ry = a.y - P.baseY, rz = a.z - (P.baseZ || 0), dy = Math.sign(ry) * cm(Math.abs(ry)), dz = Math.sign(rz) * cm(Math.abs(rz)), Y = Math.abs(dy) >= 1, Z = Math.abs(dz) >= 1;
   const side = `${dz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(dz)} cm`;
@@ -1470,16 +1472,16 @@ $('fixLearn').onclick = () => {
     <li>바람 <b>${r.T.toFixed(1)} m/s까지</b>는 화살이 거의 같은 곳에 갑니다${spread != null ? ` (흩어짐 약 ±${spread} cm)` : ''}.</li>
     <li>그보다 센 바람은 1 m/s 넘을 때마다 <b>좌우 ${Math.abs(cmz)} cm · 앞뒤 ${Math.abs(cmx)} cm</b>씩 밀립니다.</li>
     <li>평소 겨눈 자리보다 <b>${cm(r.cy) >= 0 ? '위' : '아래'} ${Math.abs(cm(r.cy))} cm, ${cm(r.cz) >= 0 ? '오른쪽' : '왼쪽'} ${Math.abs(cm(r.cz))} cm</b>에 맞습니다.</li></ul>
-    <b>모두 적용</b>: 위 값으로 안내선을 다시 그리고, 내 표도 버릇만큼 반대로 옮깁니다.<br><b>안내선만</b>: 내 표 자리는 그대로 두고 고정 범위·간격만 바꿉니다.
+    <b>모두 적용</b>: 위 값으로 안내선을 다시 그리고, 안내선 기준 자리도 버릇만큼 반대로 옮깁니다.<br><b>안내선만</b>: 기준 자리는 그대로 두고 고정 범위·간격만 바꿉니다.<br><span class="hint">내 표는 어느 쪽이든 그대로입니다.</span>
     ${ok ? '' : '<br><span class="hint" style="color:#b5532a">아직 기록이 적거나 센 바람 기록이 적어 참고용입니다. 쌓일수록 정확해집니다.</span>'}`;
 };
 const fixApply = all => { const r = fixRes; if (!r) return;
   P.fixT = r.T; if (r.sz > 0.5) P.fixKw = Math.round(clamp(r.kz, 0, 1.5) * 100) / 100; if (r.sy > 0.5) P.fixKx = Math.round(clamp(r.kx, 0, 1.5) * 100) / 100;
   P.fixFit = { cz: r.cz, cy: r.cy, n: fixData().length, at: Date.now() };
-  if (all) { P.fixZ = Math.round(((P.fixZ ?? (P.baseZ || 0)) - r.cz) * 100) / 100; P.fixY = Math.round(((P.fixY ?? P.baseY) - r.cy) * 100) / 100; }
+  if (all) { P.gdOz = Math.round(((P.gdOz || 0) - r.cz) * 100) / 100; P.gdOy = Math.round(((P.gdOy || 0) - r.cy) * 100) / 100; }
   saveP(); guide = true; try { localStorage.setItem('gukgung1-guide', '1'); } catch (e) {} $('guideBtn').style.opacity = 1;
   $('vFixL').hidden = true; renderFix(); syncSliders(); renderWxCard(); draw();
-  toast(`내 기록 안내선: ${r.T.toFixed(1)} m/s까지 고정${all ? ' · 내 표 자리도 고쳤습니다' : ''}`); };
+  toast(`내 기록 안내선: ${r.T.toFixed(1)} m/s까지 고정${all ? ' · 안내선 기준 자리도 고쳤습니다' : ''}`); };
 $('fixLAll').onclick = () => fixApply(true); $('fixLGap').onclick = () => fixApply(false); $('fixLClose').onclick = () => { $('vFixL').hidden = true; };
 let pickOn = false, pickDrag = false;
 function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on); if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 📌 내 표 놓기를 다시 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
