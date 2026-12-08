@@ -2396,6 +2396,10 @@ function magClose(){
     toast(`${r + 1}순 ${a + 1}시 실수(MISS) ${where === 'mh' ? '관중' : '맞지 않음'} — 적중률에서 뺍니다`);
   } else return;
   saveS(); renderSheet(); renderHits(); draw();
+  // 다음에 쏠 칸이 다음 발 카드 바로 아래에 보이게 기록 쪽만 살짝 굴린다
+  requestAnimationFrame(() => { try { const td = document.querySelector('#sjTbl td.c.e'), pg = $('pg2'), card = $('sjNext'); if (!td) return;
+    const r = td.getBoundingClientRect(), pr = pg.getBoundingClientRect(), top = pr.top + (card.hidden ? 0 : card.offsetHeight + 10);
+    if (r.bottom > pr.bottom - 4 || r.top < top) pg.scrollBy({ top: r.top - top - 4, behavior: 'smooth' }); } catch (e) {} });
   if (where === 'in' && autoWind()) { const R = arrowRead(); if (R) { applyRead(R, true); toast(`🌬 화살로 읽은 바람을 넣었습니다: ${windWords(S.w)}${R.pressN ? ` · ${R.pressN > 0 ? '누르는' : '올리는'} ${Math.abs(R.pressN)}칸` : ''}`); } }
 }
 $('sjTbl').addEventListener('pointerdown', e => {
