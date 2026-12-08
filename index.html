@@ -2391,16 +2391,14 @@ function renderSheet(){ updFitNote(); try { renderNext(); } catch (e) {}
   logSave3();   // 기록할 때마다 오늘 습사를 달력에 자동 저장
   const vs = shots - misses, vh = hits - missHits;
   $('sjSum').innerHTML = shots ? `<b>${hits}중</b> / ${shots}시${vs ? ` · ${Math.round(vh / vs * 100)}%` : ''}${misses ? ` <small>(MISS ${misses}발 제외)</small>` : ''}` : '아직 기록 없음';
-  // 칸 안을 누른 자리 = 화살이 떨어진 자리 (과녁 안이면 관중, 밖이면 그 방향으로 불). 찍힌 점을 다시 누르면 지움
+  // 짧게 누르기 = 기록된 칸 지우기만. 기록은 길게 눌러 돋보기에서
   $('sjTbl').querySelectorAll('td.c').forEach(td => td.onclick = e => {
     if (lpCellFired) { lpCellFired = false; return; }   // 길게 누른 뒤 손을 뗀 클릭은 무시
     const r = +td.dataset.r, a = +td.dataset.a, c = S.sheet[r][a], sv = td.querySelector('svg');
     const rect = (sv || td).getBoundingClientRect(), fx = (e.clientX - rect.left) / rect.width, fy = (e.clientY - rect.top) / rect.height;
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
     if (c) { S.sheet[r][a] = null; dropHit(c); saveS(); renderSheet(); renderHits(); draw(); toast(`${r + 1}순 ${a + 1}시 기록을 되돌렸습니다`); return; }   // 표시된 칸은 한 번 더 누르면 되돌림
-    dropHit(c);
-    S.nextShow = true; S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0 };
-    saveS(); renderSheet(); renderHits(); draw();
+    // 빈 칸을 짧게 누르면 아무것도 기록하지 않는다 (기록은 길게 눌러 돋보기로만)
   });
   [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage));    // 지금 화면 칸만 빨갛게
 }
