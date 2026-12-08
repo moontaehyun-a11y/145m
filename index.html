@@ -373,6 +373,12 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 #pAim .hint{display:none}
 .wbadge{position:absolute;left:8px;bottom:10px;z-index:3;background:rgba(255,255,255,.88);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:900;line-height:1.3;box-shadow:0 1px 6px rgba(0,0,0,.12);pointer-events:none;max-width:40%}.wbadge small{display:block;font-size:11px;font-weight:600;color:var(--ink2)}
 #toast{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom));font-size:13px;padding:7px 12px;border-radius:18px;background:rgba(31,28,24,.82)}   /* 알림은 아래 기록 쪽에 작게: 과녁을 가리지 않게 */
+#pinMag{position:fixed;inset:0;z-index:72;background:rgba(20,18,15,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;-webkit-user-select:none;user-select:none}
+#pinMag .pmt{color:#fff;font-weight:900;font-size:16px;text-align:center}#pinMag .pmt small{display:block;font-size:12px;font-weight:600;opacity:.8}
+#pinMag .pmbox{width:min(92vw,calc(56vh * 0.9));touch-action:none;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.4)}#pinMag .pmbox svg{display:block;width:100%;height:auto}
+#pinMag .pmInfo{color:#fff;font-size:14px;font-weight:800;min-height:20px}
+#pinMag .pmPad{display:flex;gap:8px;align-items:center;color:#ddd;font-size:12px}#pinMag .pmPad button{width:46px;height:40px;border-radius:10px;border:0;background:#fff;font-size:17px;font-weight:900;cursor:pointer}
+#pinMag .pmBtns{display:flex;gap:8px;width:min(92vw,420px)}#pinMag .pmBtns .btn{flex:1}
 .sjtipd{margin:6px 0}.sjtipd summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink2)}
 </style>
 </head>
@@ -784,6 +790,13 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
   </div>
 </div>
 <div id="toast"></div>
+<div id="pinMag" hidden>
+  <div class="pmt">📌 내 표 놓기 <small>끌면 천천히(½) 움직여 미세 조정됩니다</small></div>
+  <div class="pmbox" id="pmBox"></div>
+  <div class="pmInfo" id="pmInfo"></div>
+  <div class="pmPad"><button type="button" data-d="l">◀</button><button type="button" data-d="u">▲</button><button type="button" data-d="d">▼</button><button type="button" data-d="r">▶</button><span>한 번에 2 cm</span></div>
+  <div class="pmBtns"><button type="button" class="btn" id="pmNext" hidden>🔵 다음 발 자리로</button><button type="button" class="btn" id="pmCancel">취소</button><button type="button" class="btn red" id="pmOk">✔ 여기로</button></div>
+</div>
 
 <script>
 {
@@ -1465,7 +1478,7 @@ function renderFix(){
   $('fixSt').innerHTML = `지금 좌우 ${Math.abs(w.z).toFixed(1)} · 앞뒤 ${Math.abs(w.x).toFixed(1)} m/s`;
 }
 function setTab(t){ ptab = t; try { localStorage.setItem('gukgung1-ptab', t); } catch (e) {}
-  if (t === 'aim' && P.fixY == null) { P.fixZ = P.baseZ || 0; P.fixY = P.baseY; saveP(); setTimeout(() => setPick(true), 50); }
+  if (t === 'aim' && P.fixY == null) { P.fixZ = P.baseZ || 0; P.fixY = P.baseY; saveP(); }
   renderFix(); placeNudges(); draw(); }
 $('aimMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== ptab) setTab(b.dataset.m); });
 $('rhoBtn').onclick = () => openRho();
@@ -1526,8 +1539,43 @@ $('fixLUndo').onclick = () => { const v = P.fixPrev; if (!v) return; ['fixTz', '
   saveP(); $('vFixL').hidden = true; try { renderPers(); } catch (e) {} renderFix(); syncSliders(); renderWxCard(); draw(); try { renderSheet(); } catch (e) {} toast('지난번 간격 맞추기 전으로 되돌렸습니다'); };
 $('fixLAll').onclick = () => fixApply(true); $('fixLGap').onclick = () => fixApply(false); $('fixLClose').onclick = () => { $('vFixL').hidden = true; };
 let pickOn = false, pickDrag = false;
-function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on); $('pinTab').classList.toggle('on', on); $('pinTab').querySelector('b').innerHTML = on ? '놓는 중<br>끝내기' : '내 표<br>놓기'; if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 오른쪽 위 📌 탭(끝내기)을 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
-$('pickBtn').onclick = () => setPick(!pickOn); $('pinTab').onclick = () => setPick(!pickOn);
+function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on);  if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 오른쪽 위 📌 탭(끝내기)을 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
+$('pickBtn').onclick = () => setPick(!pickOn); $('pinTab').onclick = () => openPinMag();
+// ---------- 내 표 놓기: 크게 보며 미세 조정 (기록할 때 돋보기처럼) ----------
+let pm = null;
+function pmDraw(){
+  const W = 360, H = 400, a = pm.p, o = pm.o, ns = S.nextSug, sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && c.z != null) sh.push(c); }));
+  const z0 = -1.6, z1 = 1.6, k = W / (z1 - z0), yc = TH / 2, X = z => (z - z0) * k, Y = y => H / 2 - (y - yc) * k, F = FACE;
+  let g = `<rect width="${W}" height="${H}" fill="#dfe8ee"/>`;
+  for (let v = -1.5; v <= 1.51; v += 0.5) g += `<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}" stroke="#c9d3da" stroke-width="1"/>`;
+  for (let v = Math.ceil((yc - H / 2 / k) * 2) / 2; v <= yc + H / 2 / k; v += 0.5) g += `<line x1="0" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="#c9d3da" stroke-width="1"/>`;
+  g += `<rect x="${X(-TW / 2)}" y="${Y(TH)}" width="${TW * k}" height="${TH * k}" fill="#f7f5ef" stroke="#9c8f7a" stroke-width="1.5"/><rect x="${X(-F.bandHalf)}" y="${Y(F.bandTop)}" width="${2 * F.bandHalf * k}" height="${(F.bandTop - F.bandBot) * k}" fill="#211c18"/><rect x="${X(-F.boxHalf)}" y="${Y(F.boxTop)}" width="${2 * F.boxHalf * k}" height="${(F.boxTop - F.boxBot) * k}" fill="#211c18"/><circle cx="${X(0)}" cy="${Y(CY)}" r="${F.r * k}" fill="#c8362b"/>`;
+  sh.slice(-10).forEach(c => { g += `<circle cx="${X(clamp(c.z, z0 + .05, z1 - .05))}" cy="${Y(c.y)}" r="5" fill="${c.miss ? '#d9901a' : c.hit ? '#123d8a' : '#a8402c'}" stroke="#fff" stroke-width="1.5" opacity=".75"/>`; });
+  const cross = (p, col, dash, lab, w = 2.8) => { const x = X(p.z), y = Y(p.y), d = `<circle cx="${x}" cy="${y}" r="13"/><path d="M${x - 22} ${y}H${x - 6}M${x + 6} ${y}H${x + 22}M${x} ${y - 22}V${y - 6}M${x} ${y + 6}V${y + 22}"/>`;
+    return `<g stroke="#fff" stroke-width="${w + 3}" fill="none" stroke-linecap="round">${d}</g><g stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${dash ? 'stroke-dasharray="5 4"' : ''}>${d}</g>${lab ? `<text x="${x + 24}" y="${y - 10}" font-size="13" font-weight="900" fill="${col}" stroke="#fff" stroke-width="3" paint-order="stroke">${lab}</text>` : ''}`; };
+  if (ns) g += cross(ns, '#2864dc', true, '다음 발');
+  if (Math.hypot(o.z - a.z, o.y - a.y) > 0.01) g += cross(o, 'rgba(194,54,43,.45)', true, '');
+  g += cross(a, '#c2362b', false, '내 표', 3.2) + `<circle cx="${X(a.z)}" cy="${Y(a.y)}" r="2.5" fill="#c2362b"/>`;
+  $('pmBox').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`; pm.k = k; pm.W = W;
+  const dz = cm(a.z), dy = cm(a.y - CY), mz = cm(a.z - o.z), my = cm(a.y - o.y);
+  $('pmInfo').innerHTML = `홍심에서 ${[dy && `${dy > 0 ? '위' : '아래'} ${Math.abs(dy)} cm`, dz && `${dz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(dz)} cm`].filter(Boolean).join(' · ') || '가운데'}${mz || my ? ` <span style="opacity:.75">(옮김 ${[my && `${my > 0 ? '위' : '아래'} ${Math.abs(my)}`, mz && `${mz > 0 ? '오른' : '왼'} ${Math.abs(mz)}`].filter(Boolean).join(' · ')} cm)</span>` : ''}`;
+}
+function openPinMag(){ if (pickOn) setPick(false); const m = myAim(); pm = { p: { ...m }, o: { ...m } }; $('pmNext').hidden = !S.nextSug; $('pinMag').hidden = false; pmDraw(); }
+const pmSet = (z, y) => { pm.p = { z: Math.round(clamp(z, -3, 3) * 1000) / 1000, y: Math.round(clamp(y, -3, 8) * 1000) / 1000 }; pmDraw(); };
+(() => { const box = $('pmBox'); let st = null;
+  box.addEventListener('pointerdown', e => { if (!pm) return; e.preventDefault(); box.setPointerCapture(e.pointerId); st = { x: e.clientX, y: e.clientY, p: { ...pm.p }, sc: pm.W / box.getBoundingClientRect().width }; });
+  box.addEventListener('pointermove', e => { if (!st) return; const f = 0.5 * st.sc / pm.k;   // 손가락 움직임의 절반만: 미세 조정
+    pmSet(st.p.z + (e.clientX - st.x) * f, st.p.y - (e.clientY - st.y) * f); });
+  const end = () => { st = null; }; box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end); })();
+$('pinMag').querySelector('.pmPad').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !pm) return; const d = b.dataset.d, s2 = 0.02;
+  pmSet(pm.p.z + (d === 'r' ? s2 : d === 'l' ? -s2 : 0), pm.p.y + (d === 'u' ? s2 : d === 'd' ? -s2 : 0)); });
+$('pmNext').onclick = () => { if (S.nextSug) pmSet(S.nextSug.z, S.nextSug.y); };
+$('pmCancel').onclick = () => { $('pinMag').hidden = true; pm = null; };
+$('pmOk').onclick = () => { if (!pm) return; const mz = cm(pm.p.z - pm.o.z), my = cm(pm.p.y - pm.o.y);
+  P.fixZ = Math.round(pm.p.z * 100) / 100; P.fixY = Math.round(pm.p.y * 100) / 100; saveP();
+  if (S.nextSug && Math.hypot(S.nextSug.z - pm.p.z, S.nextSug.y - pm.p.y) < 0.03) { S.nextShow = false; S.nextSug = null; saveS(); renderNext(); }
+  $('pinMag').hidden = true; pm = null; renderFix(); syncSliders(); draw();
+  if (mz || my) toast(`내 표: ${[my && `${my > 0 ? '위' : '아래'} ${Math.abs(my)} cm`, mz && `${mz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(mz)} cm`].filter(Boolean).join(' · ')} 옮김`); };
 function placeAim(e){
   const r = cv.getBoundingClientRect(), q = view.inv(e.clientX - r.left, e.clientY - r.top), c = center0();
   if (isFix()) {   // 내 표 고정: 손가락 자리가 지금 표가 되도록 내 표를 옮긴다 (바람은 그대로)
