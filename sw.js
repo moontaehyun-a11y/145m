@@ -1,6 +1,6 @@
 // 오늘의바람 버전1(145m) 오프라인 작동용 서비스 워커
 // 새 버전을 올릴 때 VERSION 숫자를 바꾸면 쓰는 사람들 기기에서도 새 파일로 바뀝니다.
-const VERSION = 'gukgung1-v2';
+const VERSION = 'gukgung1-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
