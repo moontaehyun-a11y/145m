@@ -844,7 +844,7 @@ const exW = (v, T) => Math.sign(v) * Math.max(0, Math.abs(v) - T);
 // 안내선 기준 자리: 내 표와 상관없이 고정 (⚙ 기본표, 내 기록 '모두 적용'으로만 바뀜) + 기압·공기밀도·누르는/올리는 바람
 // 안내선 기준 자리: 기록으로 맞춘 자리(홍심에 맞히려면 겨눌 곳 = 홍심 − 버릇)가 있으면 그것, 없으면 ⚙ 기본표. ⚙ 기본표를 바꾸면 기본표로 돌아간다
 const gdA = () => { const L = P.gdL; if (L && L.bz === (P.baseZ || 0) && L.by === P.baseY) return { z: L.z, y: L.y }; return { z: P.baseZ || 0, y: P.baseY }; };
-const fixC = () => { const m = gdA(); return { z: m.z, y: m.y + pShift() + dShift() + pwShift() }; };
+const fixC = () => { const m = gdA(); return { z: m.z, y: m.y }; };   // 안내선은 기본표 자리에 고정 (누르는·올리는 바람으로 떠다니지 않게)
 const fkw = () => P.fixKw ?? P.kw, fkx = () => P.fixKx ?? P.kx;
 const fixK = w => { const sp = Math.hypot(w.x, w.z); return sp <= fixT() ? 0 : (sp - fixT()) / sp; };
 // 안내 자리: 지금 바람·기압·공기밀도라면 내 표를 어디로 옮기면 좋은지 (표를 옮기지는 않는다)
@@ -2198,7 +2198,7 @@ const FLAGS = [[null, '모름'], [0, '앞'], [45, '앞오른'], [90, '오른'], 
 function arrowRead(){
   const sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && !c.miss && c.z != null && c.ap) sh.push(c); })); sh.sort((a, b) => (a.t || 0) - (b.t || 0));
   const g = gdA(), cb = { z: -g.z, y: CY - g.y };
-  const R = sh.map(c => ({ c, rz: (c.z - c.ap.z) - cb.z, ry: (c.y - c.ap.y + (c.vs || 0)) - cb.y })).filter(o => Math.abs(o.rz) < 1.5 && Math.abs(o.ry) < 2).slice(-6);
+  const R = sh.map(c => ({ c, rz: (c.z - c.ap.z) - cb.z, ry: (c.y - c.ap.y + (c.vs || 0)) - cb.y })).filter(o => Math.abs(o.rz) < 4 && Math.abs(o.ry) < 5).slice(-6);
   if (!R.length) return null;
   const n = R.length, last = R[n - 1], prev = R.slice(0, -1);
   const wavg = k => n === 1 ? last[k] : 0.5 * last[k] + 0.5 * prev.reduce((a, o) => a + o[k], 0) / prev.length;
