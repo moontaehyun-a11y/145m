@@ -845,6 +845,8 @@ const exW = (v, T) => Math.sign(v) * Math.max(0, Math.abs(v) - T);
 // 안내선 기준 자리: 기록으로 맞춘 자리(홍심에 맞히려면 겨눌 곳 = 홍심 − 버릇)가 있으면 그것, 없으면 ⚙ 기본표. ⚙ 기본표를 바꾸면 기본표로 돌아간다
 const gdA = () => { const L = P.gdL; if (L && L.bz === (P.baseZ || 0) && L.by === P.baseY) return { z: L.z, y: L.y }; return { z: P.baseZ || 0, y: P.baseY }; };
 const fixC = () => { const m = gdA(); return { z: m.z, y: m.y }; };   // 안내선은 기본표 자리에 고정 (누르는·올리는 바람으로 떠다니지 않게)
+const SEP_T = 1796723910000;   // 2026-12-08 바람·내 표 분리 이후 기록은 겨눈 자리에 기압·누르는 몫이 없다
+const vsOf = c => c.t && c.t < SEP_T ? (c.vs || 0) : 0;
 const fkw = () => P.fixKw ?? P.kw, fkx = () => P.fixKx ?? P.kx;
 const fixK = w => { const sp = Math.hypot(w.x, w.z); return sp <= fixT() ? 0 : (sp - fixT()) / sp; };
 // 안내 자리: 지금 바람·기압·공기밀도라면 내 표를 어디로 옮기면 좋은지 (표를 옮기지는 않는다)
@@ -1476,7 +1478,7 @@ $('flagRow').addEventListener('click', e => { const b = e.target.closest('[data-
 function fixData(){
   const out = [], L = logLoad3(), sheets = Object.keys(L.days).sort().map(d => d === S.date ? null : L.days[d].sheet).filter(Boolean); sheets.push(S.sheet);
   sheets.forEach(sh => sh.forEach(r => r.forEach(c => { if (!c || c.miss || c.z == null || !c.ap || !c.wd) return;
-    const oz = c.z - c.ap.z, oy = c.y - (c.ap.y - (c.vs || 0)), sp = Math.hypot(c.wd.x, c.wd.z);
+    const oz = c.z - c.ap.z, oy = c.y - (c.ap.y - vsOf(c)), sp = Math.hypot(c.wd.x, c.wd.z);
     if (Math.abs(oz) > 4 || Math.abs(oy) > 5) return; out.push({ oz, oy, wx: c.wd.x, wz: c.wd.z, sp }); })));
   return out;
 }
@@ -1550,7 +1552,7 @@ cv.addEventListener('pointerdown', e => {
     S.hits = S.hits || [];
     const hp = { z: +q.z.toFixed(3), y: +q.y.toFixed(3), aim: a, w: { ...effW() }, p: S.pressure, pr: REF(), rho: S.rho, kr: P.kRho ?? 0.1, kw: P.kw, kx: P.kx, perHpa: P.perHpa, perHpaLo: perOf(-1), t: Date.now() };
     S.hits.push(hp);
-    const nc = nextCell(); if (nc) { S.nextShow = true; S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
+    const nc = nextCell(); if (nc) { S.nextShow = true; S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0 }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
     renderSheet();
     saveS(); try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
     renderHits(); draw(); lp = null;
@@ -2198,7 +2200,7 @@ const FLAGS = [[null, '모름'], [0, '앞'], [45, '앞오른'], [90, '오른'], 
 function arrowRead(){
   const sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && !c.miss && c.z != null && c.ap) sh.push(c); })); sh.sort((a, b) => (a.t || 0) - (b.t || 0));
   const g = gdA(), cb = { z: -g.z, y: CY - g.y };
-  const R = sh.map(c => ({ c, rz: (c.z - c.ap.z) - cb.z, ry: (c.y - c.ap.y + (c.vs || 0)) - cb.y })).filter(o => Math.abs(o.rz) < 4 && Math.abs(o.ry) < 5).slice(-6);
+  const R = sh.map(c => ({ c, rz: (c.z - c.ap.z) - cb.z, ry: (c.y - c.ap.y + vsOf(c)) - cb.y })).filter(o => Math.abs(o.rz) < 4 && Math.abs(o.ry) < 5).slice(-6);
   if (!R.length) return null;
   const n = R.length, last = R[n - 1], prev = R.slice(0, -1);
   const wavg = k => n === 1 ? last[k] : 0.5 * last[k] + 0.5 * prev.reduce((a, o) => a + o[k], 0) / prev.length;
@@ -2345,7 +2347,7 @@ function renderSheet(){ updFitNote(); try { renderNext(); } catch (e) {}
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
     if (c) { S.sheet[r][a] = null; dropHit(c); saveS(); renderSheet(); renderHits(); draw(); toast(`${r + 1}순 ${a + 1}시 기록을 되돌렸습니다`); return; }   // 표시된 칸은 한 번 더 누르면 되돌림
     dropHit(c);
-    S.nextShow = true; S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 };
+    S.nextShow = true; S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0 };
     saveS(); renderSheet(); renderHits(); draw();
   });
   [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage));    // 지금 화면 칸만 빨갛게
@@ -2382,11 +2384,11 @@ function magClose(){
   const c = S.sheet[r][a];
   if (where === 'in') {
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
-    S.nextShow = !(c && c.miss); dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
+    S.nextShow = !(c && c.miss); dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'zh' || where === 'zx') {   // 위치 모름: ○ / × 로만
-    dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
+    dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'mh' || where === 'mx') {   // 실수한 발: MISS로 남기고 적중률에서 뺀다
-    dropHit(c); S.sheet[r][a] = { hit: where === 'mh', miss: true, t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 };
+    dropHit(c); S.sheet[r][a] = { hit: where === 'mh', miss: true, t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0 };
     toast(`${r + 1}순 ${a + 1}시 실수(MISS) ${where === 'mh' ? '관중' : '맞지 않음'} — 적중률에서 뺍니다`);
   } else return;
   saveS(); renderSheet(); renderHits(); draw();
