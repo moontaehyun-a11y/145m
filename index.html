@@ -127,7 +127,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .aimMode{display:flex;gap:4px;margin-bottom:6px;background:rgba(0,0,0,.06);border-radius:11px;padding:3px}.aimMode button{flex:1;border:0;background:none;border-radius:9px;padding:6px 2px;font:inherit;font-size:13px;font-weight:800;color:var(--ink2);cursor:pointer}.aimMode button.on{background:#fff;color:#a02a20;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .fixRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12.5px;margin:-1px 0 6px}.fixRow b{min-width:52px;text-align:center;font-size:14px}.fxb{width:30px;height:28px;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;font:inherit;font-size:16px;font-weight:900;cursor:pointer}.fxl{margin-left:auto;border:1px solid #b9d9c6;background:#eef8f1;color:#0b6b3d;border-radius:8px;padding:5px 7px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.tabW .wsum{font-size:15px;font-weight:900;margin:2px 0}.tabW .wsum small{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
 .fxbr{flex-basis:100%;height:0}
-.flagRow{display:flex;gap:4px;overflow-x:auto;margin:4px 0 2px;padding-bottom:2px;align-items:center;font-size:12px}.flagRow>span{white-space:nowrap;font-weight:800;margin-right:2px}.flagRow button{flex:none;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;cursor:pointer}.flagRow button.on{background:#2864dc;color:#fff;border-color:transparent}
+.flagRow{display:flex;gap:10px;margin:4px 0 2px;align-items:center;font-size:12.5px}.flagRow .fgt{line-height:1.5}.flagRow .fgx{margin-top:4px;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}.flagRow>span{white-space:nowrap;font-weight:800;margin-right:2px}.flagRow button{flex:none;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;cursor:pointer}.flagRow button.on{background:#2864dc;color:#fff;border-color:transparent}
 .wread{background:#eef3ff;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:12.5px;line-height:1.5}.wread button{margin-top:4px}
 .sjnext{position:sticky;bottom:8px;z-index:4;margin-top:10px;background:#fffdf8;border:2px solid #e08a00;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:13.5px;line-height:1.55}.sjnext h4{margin:0 0 4px;font-size:15px}.sjnext .big{font-size:16px;font-weight:900;color:#a02a20}.sjnext .sm{font-size:12px;color:var(--ink2)}.sjnext .row{gap:6px;margin-top:8px}.sjnext .nxbox{display:flex;gap:10px;align-items:flex-start}.sjnext .nxbox>svg{flex:1.45;min-width:0}.nxside{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.nxmv{font-size:17px;font-weight:900;color:#1d4fb0;line-height:1.25}.nxw{display:flex;gap:6px}.nxi{flex:1;display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #eadfcd;border-radius:10px;padding:5px 2px;text-align:center}.nxi b{font-size:15px;line-height:1.1}.nxi b small{font-size:10px}.nxi span{font-size:10.5px;color:var(--ink2);line-height:1.2}.nxp{font-size:34px;line-height:60px;height:60px;font-weight:900}
 .sjnext .x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink2)}.fxn{min-width:72px;font-weight:800}
@@ -428,7 +428,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
         <li><b>🌡 공기밀도</b>(또는 상태줄의 공기밀도 ✎)로 공기밀도를 직접 넣습니다. 한겨울·쌀쌀함·보통·따뜻함·한여름 중에 고르거나 현장 기온으로 계산합니다.</li>
         <li><b>🧹 바람 지우기</b>: 바람·날씨 값을 지우고 처음 상태로 돌립니다.</li>
         <li><b>🏹 화살로 읽은 바람</b>: 날씨를 넣지 않아도, 오늘 일시천금에 놓은 발들의 <b>겨눈 자리 → 맞은 자리</b>로 바람을 거꾸로 읽습니다. 좌우로 밀린 양 → 옆바람, 여러 발에 꾸준히 깔린 위아래 → <b>누르는·올리는 바람</b>, 발마다 튀는 위아래 → 앞뒤 바람·돌풍. 맞은 자리를 놓을 때마다 읽은 바람이 <b>바람 버튼에 자동으로</b> 들어갑니다 (내 표는 그대로). <b>자동 ✓</b>를 누르면 끄고 켤 수 있고, 끄면 <b>맞추기</b>로 직접 넣습니다.</li>
-        <li><b>🚩 바람 오는 쪽</b>(깃발 방향)을 고르면, 옆으로 밀린 양으로 <b>앞뒤 바람 세기</b>까지 계산해 위아래에서 빼고 남은 몫만 누르는·올리는 바람으로 봅니다. 화살만으로는 앞바람과 누르는 바람이 둘 다 '아래'라 나뉘지 않기 때문입니다. 바람 잦아든 순간 내 표로 시사 한 발을 쏴 두면 더 정확해집니다.</li>
+        <li><b>🚩 깃발 그림</b>에서 <b>깃발이 날리는 쪽</b>(위 = 과녁, 아래 = 나)을 누르면 바람이 오는 쪽이 정해집니다. 한 번 더 누르거나 <b>모름으로</b>를 누르면 지웁니다. 방향을 정하면, 옆으로 밀린 양으로 <b>앞뒤 바람 세기</b>까지 계산해 위아래에서 빼고 남은 몫만 누르는·올리는 바람으로 봅니다. 화살만으로는 앞바람과 누르는 바람이 둘 다 '아래'라 나뉘지 않기 때문입니다. 바람 잦아든 순간 내 표로 시사 한 발을 쏴 두면 더 정확해집니다.</li>
         <li>후찰풍세에는 자동 날씨 스캔이 없습니다. <b>선찰지형</b>에서 날씨 스캔을 하면 그 바람·기압이 여기에도 들어옵니다 (내 표는 그대로).</li>
       </ul>
       <h4>🎯 내 표 설정 탭</h4>
@@ -1460,7 +1460,7 @@ $('rhoBtn').onclick = () => openRho();
 $('dotBtn').onclick = () => { if (!guide) { toast('기록 점은 〰 안내선 위에 나옵니다 — 안내선을 먼저 켜세요'); return; }
   if (!P.fixFit) { toast('기록 점은 📈 간격 맞추기를 한 번 하면 나옵니다'); return; }
   showDots = !showDots; try { localStorage.setItem('gukgung1-dots', showDots ? '1' : '0'); } catch (e) {} renderFix(); draw(); toast(showDots ? '기록 점을 보입니다' : '기록 점을 숨겼습니다 (안내선은 그대로)'); };
-$('flagRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flag = b.dataset.v === 'null' ? null : +b.dataset.v; saveS(); renderFlag(); try { renderNext(); } catch (er) {} });
+$('flagRow').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = b.dataset.p; S.flag = p === 'none' || (S.flag != null && (S.flag + 180) % 360 === +p) ? null : (+p + 180) % 360; saveS(); renderFlag(); try { renderNext(); } catch (er) {} });
 [['fixZm', 'z', -0.5], ['fixZp', 'z', 0.5], ['fixXm', 'x', -0.5], ['fixXp', 'x', 0.5]].forEach(([id, ax, d]) => $(id).onclick = () => { if (ax === 'z') P.fixTz = clamp(fixTz() + d, 0, 8); else P.fixTx = clamp(fixTx() + d, 0, 8); saveP(); renderFix(); syncSliders(); renderWxCard(); draw(); });
 // ---------- 내 기록으로 안내선: 그때 바람 + 겨눈 표 + 맞은 자리로 '얼마까지 안 밀리고, 그 뒤로 얼마나 밀리는지' 찾기 ----------
 // 화살이 간 자리 − 겨눈 자리(기압·밀도로 옮긴 몫은 뺌) = 평소 버릇(c) + 바람에 밀린 몫. 밀린 몫 = 간격 × 바람 × (바람이 T를 넘은 비율)
@@ -2275,9 +2275,28 @@ function applyRead(R, quiet){
   if (!quiet) toast(`읽은 바람을 넣었습니다: ${windWords(S.w)}${R.pressN ? ` · ${R.pressN > 0 ? '누르는' : '올리는'} 바람 ${Math.abs(R.pressN)}칸` : ''} (내 표는 그대로)`);
 }
 let wReadOpen = false;
+// 깃발 그림: 위 = 과녁, 아래 = 나. 깃발이 날리는 쪽을 누르면 바람이 오는 쪽(S.flag)은 그 반대
+const SRCN = { 0: '과녁 쪽', 45: '앞 오른쪽', 90: '오른쪽', 135: '뒤 오른쪽', 180: '내 뒤쪽', 225: '뒤 왼쪽', 270: '왼쪽', 315: '앞 왼쪽' };
+function flagSVG(){
+  const W = 150, c = 76, R = 44, src = S.flag ?? null, pt = src == null ? null : (src + 180) % 360;
+  const pos = (a, r = R) => [c + Math.sin(a * Math.PI / 180) * r, c - Math.cos(a * Math.PI / 180) * r];
+  let g = `<circle cx="${c}" cy="${c}" r="${R + 16}" fill="#f4f8ff" stroke="#c9d6ee"/>`;
+  // 위: 과녁 · 아래: 나
+  g += `<rect x="${c - 10}" y="0" width="20" height="13" rx="2" fill="#f7f5ef" stroke="#9c8f7a"/><rect x="${c - 7}" y="2.5" width="14" height="2.5" fill="#211c18"/><circle cx="${c}" cy="9" r="2.6" fill="#c8362b"/>`;
+  g += `<text x="${c}" y="${W - 1}" text-anchor="middle" font-size="11" font-weight="900" fill="#5a5148">나</text>`;
+  if (pt != null) { const [sx, sy] = pos(src, R + 8), ex = c + (c - sx) * 0.45, ey = c + (c - sy) * 0.45;
+    g += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#7fa6e8" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/>`;
+    const a = pt * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a), top = c - 16, tip = [c + ux * 24, top + 6 + uy * 18];
+    g += `<line x1="${c}" y1="${c + 16}" x2="${c}" y2="${top}" stroke="#5a5148" stroke-width="2.5" stroke-linecap="round"/><path d="M${c} ${top}L${tip[0]} ${tip[1]}L${c} ${top + 12}Z" fill="#2864dc" stroke="#1d4fb0" stroke-linejoin="round"/>`; }
+  else g += `<line x1="${c}" y1="${c + 16}" x2="${c}" y2="${c - 16}" stroke="#b3aa9c" stroke-width="2.5" stroke-linecap="round"/><path d="M${c} ${c - 16}L${c + 5} ${c}L${c} ${c - 3}Z" fill="#b3aa9c"/><text x="${c}" y="${c + 30}" text-anchor="middle" font-size="9.5" fill="#8a8173">모름</text>`;
+  [0, 45, 90, 135, 180, 225, 270, 315].forEach(a => { const [x, y] = pos(a), on = pt === a, r = a * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r), col = on ? '#fff' : '#2864dc';
+    g += `<g data-p="${a}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="${on ? '#2864dc' : '#fff'}" stroke="${on ? '#2864dc' : '#9fb4d8'}" stroke-width="1.5"/><line x1="${x - ux * 6}" y1="${y - uy * 6}" x2="${x + ux * 2}" y2="${y + uy * 2}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x + ux * 7} ${y + uy * 7}L${x + ux * 1 - uy * 4.5} ${y + uy * 1 + ux * 4.5}L${x + ux * 1 + uy * 4.5} ${y + uy * 1 - ux * 4.5}Z" fill="${col}"/></g>`; });
+  const txt = src == null ? '<b>깃발이 날리는 쪽</b>의 화살표를 누르세요<br><span class="sm">위 = 과녁 · 아래 = 나</span>' : `깃발이 <b>${SRCN[pt]}</b>으로 날림<br>→ 바람은 <b>${SRCN[src]}</b>에서 옵니다<br><button type="button" class="fgx" data-p="none">모름으로</button>`;
+  return `<svg viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" style="flex:none">${g}</svg><div class="fgt">🚩 ${txt}</div>`;
+}
 function renderFlag(){
   const el = $('flagRow'); if (!el) return;
-  el.innerHTML = '<span>🚩</span>' + FLAGS.map(([v, t]) => `<button type="button" data-v="${v}" class="${(S.flag ?? null) === v ? 'on' : ''}">${t}</button>`).join('');
+  el.innerHTML = flagSVG();
   const R = arrowRead(), w = $('wRead');
   if (!R) { w.hidden = true; requestAnimationFrame(() => { try { placeNudges(); } catch (e) {} }); return; }
   const one = [R.wzA == null ? `좌우 ${R.Tz.toFixed(1)} m/s 이하` : `${R.wz > 0 ? '왼바람' : '오른바람'} ~${R.wzA.toFixed(1)}`, R.wx != null && Math.abs(R.wx) >= 0.2 ? `${R.wx < 0 ? '맞바람' : '뒷바람'} ~${Math.abs(R.wx).toFixed(1)}` : '', R.pressN ? `${R.pressN > 0 ? '누르는' : '올리는'} ~${Math.abs(R.pressN)}칸` : ''].filter(Boolean).join(' · ');
