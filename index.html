@@ -126,7 +126,10 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .hitrow{font-size:12.5px;margin-bottom:4px;gap:6px}
 .aimMode{display:flex;gap:4px;margin-bottom:6px;background:rgba(0,0,0,.06);border-radius:11px;padding:3px}.aimMode button{flex:1;border:0;background:none;border-radius:9px;padding:6px 2px;font:inherit;font-size:13px;font-weight:800;color:var(--ink2);cursor:pointer}.aimMode button.on{background:#fff;color:#a02a20;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .fixRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12.5px;margin:-1px 0 6px}.fixRow b{min-width:52px;text-align:center;font-size:14px}.fxb{width:30px;height:28px;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;font:inherit;font-size:16px;font-weight:900;cursor:pointer}.fxl{margin-left:auto;border:1px solid #b9d9c6;background:#eef8f1;color:#0b6b3d;border-radius:8px;padding:5px 7px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.tabW .wsum{font-size:15px;font-weight:900;margin:2px 0}.tabW .wsum small{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
-.fxbr{flex-basis:100%;height:0}.fxn{min-width:72px;font-weight:800}
+.fxbr{flex-basis:100%;height:0}
+.flagRow{display:flex;gap:4px;overflow-x:auto;margin:4px 0 2px;padding-bottom:2px;align-items:center;font-size:12px}.flagRow>span{white-space:nowrap;font-weight:800;margin-right:2px}.flagRow button{flex:none;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;cursor:pointer}.flagRow button.on{background:#2864dc;color:#fff;border-color:transparent}
+.wread{background:#eef3ff;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:12.5px;line-height:1.5}.wread button{margin-top:4px}
+.sjnext{position:sticky;bottom:8px;z-index:4;margin-top:10px;background:#fffdf8;border:2px solid #e08a00;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:13.5px;line-height:1.55}.sjnext h4{margin:0 0 4px;font-size:15px}.sjnext .big{font-size:16px;font-weight:900;color:#a02a20}.sjnext .sm{font-size:12px;color:var(--ink2)}.sjnext .row{gap:6px;margin-top:8px}.sjnext .x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink2)}.fxn{min-width:72px;font-weight:800}
 .fixSt{flex-basis:100%;font-size:12px;color:var(--ink2)}.fixSt b{color:#a02a20;font-size:12px;min-width:0}
 .btnrow{margin-top:6px;gap:5px;flex-wrap:nowrap}.btnrow .btn{flex:1 1 0;padding:5px 1px;white-space:nowrap;line-height:1.1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}.btnrow .bi{font-size:15px;line-height:1}   /* 아이콘 위, 글자 아래 — 좁은 화면에서도 글자가 잘리지 않게 */
 @media (max-width:480px){.btnrow .btn{font-size:12px;letter-spacing:-.5px}}
@@ -423,12 +426,15 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
         <li><b>⬇ 누르는 바람 · ⬆ 올리는 바람</b>도 이 탭에서 맞춥니다.</li>
         <li><b>🌡 공기밀도</b>(또는 상태줄의 공기밀도 ✎)로 공기밀도를 직접 넣습니다. 한겨울·쌀쌀함·보통·따뜻함·한여름 중에 고르거나 현장 기온으로 계산합니다.</li>
         <li><b>🧹 바람 지우기</b>: 바람·날씨 값을 지우고 처음 상태로 돌립니다.</li>
+        <li><b>🏹 화살로 읽은 바람</b>: 날씨를 넣지 않아도, 오늘 일시천금에 놓은 발들의 <b>겨눈 자리 → 맞은 자리</b>로 바람을 거꾸로 읽습니다. 좌우로 밀린 양 → 옆바람, 여러 발에 꾸준히 깔린 위아래 → <b>누르는·올리는 바람</b>, 발마다 튀는 위아래 → 앞뒤 바람·돌풍. <b>맞추기</b>를 누르면 그 값이 바람 버튼에 들어갑니다 (내 표는 그대로).</li>
+        <li><b>🚩 바람 오는 쪽</b>(깃발 방향)을 고르면, 옆으로 밀린 양으로 <b>앞뒤 바람 세기</b>까지 계산해 위아래에서 빼고 남은 몫만 누르는·올리는 바람으로 봅니다. 화살만으로는 앞바람과 누르는 바람이 둘 다 '아래'라 나뉘지 않기 때문입니다. 바람 잦아든 순간 내 표로 시사 한 발을 쏴 두면 더 정확해집니다.</li>
         <li>후찰풍세에는 자동 날씨 스캔이 없습니다. <b>선찰지형</b>에서 날씨 스캔을 하면 그 바람·기압이 여기에도 들어옵니다 (내 표는 그대로).</li>
       </ul>
       <h4>🎯 내 표 설정 탭</h4>
       <ul>
         <li>과녁 화면 오른쪽 위의 <b>📌 내 표 놓기</b> 탭(바람 설정·내 표 설정 두 탭 모두에 있음)을 누르고 과녁에서 평소 보는 자리를 누르거나 끕니다. 이 자리가 <b>내 표</b>이고, 바람을 바꿔도 그대로입니다. 일시천금에도 이 자리가 기록됩니다.</li>
         <li><b>↔ 좌우 바람 · ↕ 앞뒤 바람</b>을 따로 정합니다 (− + 로 0.5 m/s씩). 그 방향 바람이 이 세기까지는 내 표 그대로, 그보다 세면 넘친 만큼만 <b>안내</b>합니다. 옆바람엔 강하고 맞바람엔 약한 사람처럼 두 방향 영향이 다를 때 씁니다.</li>
+        <li><b>🎯 다음 발 제안</b>: 일시천금에서 맞은 자리를 놓으면 아래에 카드가 뜹니다. 방금 화살이 홍심에서 얼마나 벗어났는지와 <b>내 표를 어디로 옮길지</b>를 알려 줍니다. 한 발이면 절반만, 같은 쪽으로 2발 이상 몰리면 70%만 고치라고 합니다 (한 발에는 자세 흔들림이 섞이므로). 그 뒤 바람을 바꿔 넣었으면 그 차이도 계산합니다. <b>📌 이 자리로 내 표 옮기기</b>를 누르면 바로 옮겨지고, 후찰풍세 과녁에는 파란 점선 <b>다음 발</b> 자리가 보입니다.</li>
         <li>과녁의 <b style="color:#e08a00">주황 ◎ 안내</b> = 지금 바람·기압·공기밀도라면 옮겨 볼 만한 자리입니다. 옮길지는 직접 정하고, 옮기려면 📌 내 표 놓기로 다시 놓습니다.</li>
         <li><b>〰 안내선</b>: ⚙ 기본표 자리에 <b>고정</b>되어 있어 📌 내 표를 옮겨도 따라 움직이지 않습니다. 가운데 초록 원 = 안 옮겨도 되는 구간, 바깥 고리 숫자 = 그 바람(m/s)일 때 안내 자리, 주황 점선 = 지금 바람이면 안내 자리가 가는 길.</li>
         <li><b>📈 내 기록으로 안내선</b> (일시천금의 <b>📈 간격 맞추기</b>와 같음): 일시천금에 남은 발마다의 바람·겨눈 표·맞은 자리로 <b>몇 m/s까지 안 밀리는지</b>, <b>그 뒤로 1 m/s마다 얼마나 밀리는지</b>, 평소 버릇을 찾아 안내선을 다시 그립니다. 맞은 자리에 놓은 발이 10발 이상(약한 바람·센 바람 섞어서) 있어야 하고, 쌓일수록 정확해집니다.</li>
@@ -512,7 +518,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="aimMode" id="aimMode"><button type="button" data-m="wind">🌬 바람 설정</button><button type="button" data-m="aim">🎯 내 표 설정</button></div>
-      <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
+      <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="flagRow" id="flagRow"></div><div class="wread" id="wRead" hidden></div><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
       <div class="fixRow" id="fixRow" hidden><span class="fxn">↔ 좌우 바람</span><button type="button" class="fxb" id="fixZm">−</button><b id="fixZv"></b><button type="button" class="fxb" id="fixZp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↕ 앞뒤 바람</span><button type="button" class="fxb" id="fixXm">−</button><b id="fixXv"></b><button type="button" class="fxb" id="fixXp">+</button><span>까지 같은 표</span><span class="fxbr"></span><button type="button" class="fxl" id="fixLearn">📈 내 기록으로 안내선</button><span class="fixSt" id="fixSt"></span></div>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
@@ -530,6 +536,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <div class="sj-h"><b id="sjDate"></b><span class="grow"></span><span id="sjSum"></span></div>
       <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>⚠️ 실수한 발은 떠오른 화면 아래 <b>실수 칸</b>에 놓으세요 (MISS · 적중률에서 뺌)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
       <table class="sjt" id="sjTbl"></table>
+      <div class="sjnext" id="sjNext" hidden></div>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
       <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button><button class="btn grow" id="sjFit">📈 간격 맞추기</button></div>
@@ -926,6 +933,9 @@ function draw(){
     S.shots.forEach((p, i) => { g.fillStyle = '#123d8a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(p.z), Y(p.y), 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, X(p.z), Y(p.y) + 0.5); });
   } else if (basePick) { mark(g, X(P.baseZ || 0), Y(P.baseY), '#1f5fbf', '기준표 (바람 없을 때)'); }
   else { drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '내 표');
+    if (S.nextSug && Math.hypot(S.nextSug.z - a.z, S.nextSug.y - a.y) > 0.03) { const nx = X(S.nextSug.z), ny = Y(S.nextSug.y); g.save(); g.setLineDash([3, 3]); g.lineWidth = 2.2; g.strokeStyle = '#2864dc';
+      g.beginPath(); g.arc(nx, ny, 11, 0, Math.PI * 2); g.moveTo(nx - 16, ny); g.lineTo(nx + 16, ny); g.moveTo(nx, ny - 16); g.lineTo(nx, ny + 16); g.stroke(); g.setLineDash([]);
+      g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText('다음 발', nx, ny - 20); g.fillStyle = '#1d4fb0'; g.fillText('다음 발', nx, ny - 20); g.restore(); }
     const sg = sugg(); if (Math.hypot(sg.z - a.z, sg.y - a.y) > 0.03) { const sx = X(sg.z), sy = Y(sg.y); g.save(); g.strokeStyle = '#e08a00'; g.lineWidth = 2.4; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(a.z), Y(a.y)); g.lineTo(sx, sy); g.stroke(); g.setLineDash([]);
       g.lineWidth = 3; g.strokeStyle = '#fff'; g.beginPath(); g.arc(sx, sy, 9, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2.2; g.strokeStyle = '#e08a00'; g.beginPath(); g.arc(sx, sy, 9, 0, Math.PI * 2); g.moveTo(sx - 13, sy); g.lineTo(sx - 5, sy); g.moveTo(sx + 5, sy); g.lineTo(sx + 13, sy); g.moveTo(sx, sy - 13); g.lineTo(sx, sy - 5); g.moveTo(sx, sy + 5); g.lineTo(sx, sy + 13); g.stroke();
       g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText('안내', sx, sy + 25); g.fillStyle = '#b86e00'; g.fillText('안내', sx, sy + 25); g.restore(); } }
@@ -1430,7 +1440,7 @@ function hitWords(m){
 // ☝ 직접: 켜 두면 과녁을 누르거나 끌어서 표를 그 자리에 놓는다 (그 자리에 맞는 바람 값으로 거꾸로 맞춤)
 function renderFix(){
   const aimT = ptab === 'aim'; $('aimMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'aim') === aimT));
-  $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = !aimT;
+  $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = !aimT; if (!aimT) try { renderFlag(); } catch (e) {}
   $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; ['wxClear', 'rhoBtn'].forEach(id => $(id).hidden = aimT);
   $('pickBtn').innerHTML = '<span class="bi">📌</span>내 표 놓기'; $('pickBtn').title = '과녁에서 내 표 자리를 손가락으로 놓기';
   const w = effW(), sp = Math.hypot(w.x, w.z), T = fixT(), pn = pTotN();
@@ -1445,6 +1455,7 @@ function setTab(t){ ptab = t; try { localStorage.setItem('gukgung1-ptab', t); } 
   renderFix(); placeNudges(); draw(); }
 $('aimMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== ptab) setTab(b.dataset.m); });
 $('rhoBtn').onclick = () => openRho();
+$('flagRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flag = b.dataset.v === 'null' ? null : +b.dataset.v; saveS(); renderFlag(); try { renderNext(); } catch (er) {} });
 [['fixZm', 'z', -0.5], ['fixZp', 'z', 0.5], ['fixXm', 'x', -0.5], ['fixXp', 'x', 0.5]].forEach(([id, ax, d]) => $(id).onclick = () => { if (ax === 'z') P.fixTz = clamp(fixTz() + d, 0, 8); else P.fixTx = clamp(fixTx() + d, 0, 8); saveP(); renderFix(); syncSliders(); renderWxCard(); draw(); });
 // ---------- 내 기록으로 안내선: 그때 바람 + 겨눈 표 + 맞은 자리로 '얼마까지 안 밀리고, 그 뒤로 얼마나 밀리는지' 찾기 ----------
 // 화살이 간 자리 − 겨눈 자리(기압·밀도로 옮긴 몫은 뺌) = 평소 버릇(c) + 바람에 밀린 몫. 밀린 몫 = 간격 × 바람 × (바람이 T를 넘은 비율)
@@ -1524,7 +1535,7 @@ cv.addEventListener('pointerdown', e => {
     S.hits = S.hits || [];
     const hp = { z: +q.z.toFixed(3), y: +q.y.toFixed(3), aim: a, w: { ...effW() }, p: S.pressure, pr: REF(), rho: S.rho, kr: P.kRho ?? 0.1, kw: P.kw, kx: P.kx, perHpa: P.perHpa, perHpaLo: perOf(-1), t: Date.now() };
     S.hits.push(hp);
-    const nc = nextCell(); if (nc) { S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
+    const nc = nextCell(); if (nc) { S.nextShow = true; S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
     renderSheet();
     saveS(); try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
     renderHits(); draw(); lp = null;
@@ -2166,9 +2177,81 @@ function rowWind(row){
   const f = ws[0], l = ws[ws.length - 1], ch = Math.abs(f.x - l.x) > 0.25 || Math.abs(f.z - l.z) > 0.25;
   return `<span class="rw">${windIcon(f)}${ch ? '<i title="순 중간에 바람을 바꿈">↻</i>' : ''}</span>`;   // 순에 들어갈 때의 바람 (중간에 바꿨으면 ↻)
 }
+// ---------- 화살로 바람 거꾸로 읽기 + 다음 발 제안 ----------
+// 맞은 자리 − 겨눈 자리 − 내 버릇(기준 자리를 겨누면 홍심) = 바람·누르는/올리는 바람 몫. 좌우는 옆바람, 위아래는 '꾸준한 몫(누르는·올리는 바람 쪽)'과 '발마다 튀는 몫(앞뒤 바람·돌풍)'으로 나눈다
+const FLAGS = [[null, '모름'], [0, '앞'], [45, '앞오른'], [90, '오른'], [135, '뒤오른'], [180, '뒤'], [225, '뒤왼'], [270, '왼'], [315, '앞왼']];
+function arrowRead(){
+  const sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && !c.miss && c.z != null && c.ap) sh.push(c); })); sh.sort((a, b) => (a.t || 0) - (b.t || 0));
+  const g = gdA(), cb = { z: -g.z, y: CY - g.y };
+  const R = sh.map(c => ({ c, rz: (c.z - c.ap.z) - cb.z, ry: (c.y - c.ap.y + (c.vs || 0)) - cb.y })).filter(o => Math.abs(o.rz) < 1.5 && Math.abs(o.ry) < 2).slice(-6);
+  if (!R.length) return null;
+  const n = R.length, last = R[n - 1], prev = R.slice(0, -1);
+  const wavg = k => n === 1 ? last[k] : 0.5 * last[k] + 0.5 * prev.reduce((a, o) => a + o[k], 0) / prev.length;
+  const kz = P.kw, kx = P.kx, Tz = fixTz(), Tx = fixTx();
+  const rz = wavg('rz'), ryM = R.reduce((a, o) => a + o.ry, 0) / n, ryF = n > 1 ? Math.sqrt(R.reduce((a, o) => a + (o.ry - ryM) ** 2, 0) / n) : null;
+  // 옆바람: 좌우로 밀린 양 → '같은 표' 세기 + 넘친 만큼
+  const wzA = Math.abs(rz) < 0.06 ? null : Tz + Math.abs(rz) / kz, wz = wzA == null ? 0 : Math.sign(rz) * wzA;
+  // 깃발 방향이 있으면: 앞뒤 바람 = 옆바람 × (앞뒤 성분 ÷ 옆 성분)
+  let wx = null, flagNote = '';
+  if (S.flag != null) { const a = S.flag * Math.PI / 180, ux = -Math.cos(a), uz = -Math.sin(a);
+    if (Math.abs(uz) < 0.3) flagNote = '깃발이 거의 앞뒤라 옆으로 밀린 양으로는 앞뒤 세기를 알기 어렵습니다';
+    else if (wzA == null) { wx = 0; flagNote = '옆으로 거의 안 밀려 바람이 약한 것으로 봅니다'; }
+    else if (Math.sign(uz) !== Math.sign(wz)) flagNote = '깃발 방향과 화살이 밀린 쪽이 반대입니다 — 깃발 방향을 다시 확인해 보세요';
+    else { const sp = wz / uz; wx = ux * sp; } }
+  const dyHW = wx != null ? kx * exW(wx, Tx) : 0;
+  const press = ryM - dyHW, pressN = Math.round(-press / (press < 0 ? P.perHpa : (P.perHpaLo ?? P.perHpa)));
+  // 다음 발: 지금 내 표로 쏘면 홍심에서 얼마나 벗어날지 → 그만큼 반대로 (한 발이면 반, 같은 쪽 2발 이상이면 70%)
+  const a0 = myAim(), w0 = effW(), lw = last.c.wd;
+  let ez = a0.z + cb.z + rz, ey = a0.y + cb.y + wavg('ry') - CY;
+  if (lw) { ez += kz * (exW(w0.z, Tz) - exW(lw.z, Tz)); ey += kx * (exW(w0.x, Tx) - exW(lw.x, Tx)); }   // 그 뒤로 바람을 바꿔 넣었으면 그 차이도
+  const same = k => n >= 2 && Math.sign(last[k]) === Math.sign(R[n - 2][k]) && Math.abs(last[k]) > 0.05 && Math.abs(R[n - 2][k]) > 0.05;
+  const fz = same('rz') ? 0.7 : 0.5, fy = same('ry') ? 0.7 : 0.5;
+  const nx = { z: Math.round(clamp(a0.z - fz * ez, -3, 3) * 100) / 100, y: Math.round(clamp(a0.y - fy * ey, -3, 8) * 100) / 100 };
+  const confZ = n >= 3 && Math.abs(rz) > 0.06 ? '높음' : n >= 2 ? '보통' : '낮음', confY = (wx != null && n >= 2) || n >= 4 ? '보통' : '낮음';
+  return { n, last, rz, ryM, ryF, wz, wzA, wx, dyHW, press, pressN, flagNote, nx, fz, fy, confZ, confY, Tz };
+}
+const cmS = (v, pos, neg) => { const c = cm(v); return c ? `${c > 0 ? pos : neg} ${Math.abs(c)} cm` : ''; };
+function readHTML(R, short){
+  const lat = R.wzA == null ? `좌우 바람은 <b>${R.Tz.toFixed(1)} m/s 이하</b>로 보입니다` : `<b>${R.wz > 0 ? '왼바람' : '오른바람'} 약 ${R.wzA.toFixed(1)} m/s</b>로 보입니다`;
+  const pr = Math.abs(cm(R.press)) < 4 ? '누르는·올리는 바람은 거의 없어 보입니다' : `꾸준히 <b>${cmS(R.press, '위로', '아래로')}</b> → <b>${R.pressN > 0 ? '누르는' : R.pressN < 0 ? '올리는' : '누르는·올리는'} 바람 ${R.pressN ? `약 ${Math.abs(R.pressN)}칸` : '1칸 안쪽'}</b>${R.wx == null ? ' <span class="sm">(꾸준한 앞뒤 바람일 수도 있습니다 — 🚩 깃발 방향을 고르면 나눠 드립니다)</span>' : ''}`;
+  const hw = R.wx != null ? `앞뒤: <b>${Math.abs(R.wx) < 0.2 ? '거의 없음' : `${R.wx < 0 ? '맞바람' : '뒷바람'} 약 ${Math.abs(R.wx).toFixed(1)} m/s`}</b>${R.dyHW ? ` (${cmS(R.dyHW, '위로', '아래로')} 몫)` : ''}<br>` : '';
+  const fast = R.ryF != null && cm(R.ryF) >= 5 ? `<br><span class="sm">발마다 위아래로 ±${cm(R.ryF)} cm씩 튑니다 — 앞뒤 바람이 오락가락하거나 돌풍입니다</span>` : '';
+  return `좌우: ${lat}<br>${hw}위아래: ${pr}${fast}${R.flagNote ? `<br><span class="sm">🚩 ${R.flagNote}</span>` : ''}${short ? '' : `<br><span class="sm">확실도: 좌우 ${R.confZ} · 위아래 ${R.confY} (최근 ${R.n}발)</span>`}`;
+}
+function renderNext(){
+  const el = $('sjNext'); if (!el) return; const R = S.nextShow ? arrowRead() : null;
+  if (!R) { el.hidden = true; return; }
+  const L = R.last.c, a0 = myAim(), mv = [cmS(R.nx.y - a0.y, '위로', '아래로'), cmS(R.nx.z - a0.z, '오른쪽으로', '왼쪽으로')].filter(Boolean).join(' · ');
+  const off = [cmS(L.y - CY, '위', '아래'), cmS(L.z, '오른쪽', '왼쪽')].filter(Boolean).join(' · ') || '홍심 가운데';
+  el.innerHTML = `<button class="x" id="nxClose" type="button" aria-label="닫기">×</button><h4>🎯 다음 발 제안</h4>
+    방금 화살: 홍심에서 <b>${off}</b><br>
+    ${mv ? `<span class="big">내 표를 ${mv}</span> <span class="sm">(${R.fz === 0.7 || R.fy === 0.7 ? '같은 쪽으로 몰려 70%' : '한 발이라 절반만'} 고침)</span>` : '<span class="big">내 표 그대로</span>'}
+    <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #e7d9bf">🌬 <b>화살로 읽은 바람</b><br>${readHTML(R)}</div>
+    <div class="row">${mv ? '<button class="btn red grow" id="nxMove" type="button">📌 이 자리로 내 표 옮기기</button>' : ''}<button class="btn grow" id="nxWind" type="button">🌬 읽은 바람 넣기</button></div>`;
+  el.hidden = false; S.nextSug = mv ? R.nx : null;
+  $('nxClose').onclick = () => { S.nextShow = false; S.nextSug = null; saveS(); renderNext(); draw(); };
+  if ($('nxMove')) $('nxMove').onclick = () => { P.fixZ = R.nx.z; P.fixY = R.nx.y; saveP(); S.nextShow = false; S.nextSug = null; saveS(); renderNext(); renderFix(); syncSliders(); draw(); toast(`내 표를 ${mv} 옮겼습니다`); };
+  $('nxWind').onclick = () => applyRead(R);
+}
+function applyRead(R){
+  S.w = { x: +(R.wx != null ? clamp(R.wx, -WMAX, WMAX) : S.w.x).toFixed(1), z: +clamp(R.wz, -WMAX, WMAX).toFixed(1) };
+  S.pw = R.pressN - Math.round(pAutoN()); S.wEst = Date.now(); saveS(); syncSliders(); renderWxCard(); renderFix(); renderNext(); draw();
+  toast(`읽은 바람을 넣었습니다: ${windWords(S.w)}${R.pressN ? ` · ${R.pressN > 0 ? '누르는' : '올리는'} 바람 ${Math.abs(R.pressN)}칸` : ''} (내 표는 그대로)`);
+}
+let wReadOpen = false;
+function renderFlag(){
+  const el = $('flagRow'); if (!el) return;
+  el.innerHTML = '<span>🚩</span>' + FLAGS.map(([v, t]) => `<button type="button" data-v="${v}" class="${(S.flag ?? null) === v ? 'on' : ''}">${t}</button>`).join('');
+  const R = arrowRead(), w = $('wRead');
+  if (!R) { w.hidden = true; requestAnimationFrame(() => { try { placeNudges(); } catch (e) {} }); return; }
+  const one = [R.wzA == null ? `좌우 ${R.Tz.toFixed(1)} m/s 이하` : `${R.wz > 0 ? '왼바람' : '오른바람'} ~${R.wzA.toFixed(1)}`, R.wx != null && Math.abs(R.wx) >= 0.2 ? `${R.wx < 0 ? '맞바람' : '뒷바람'} ~${Math.abs(R.wx).toFixed(1)}` : '', R.pressN ? `${R.pressN > 0 ? '누르는' : '올리는'} ~${Math.abs(R.pressN)}칸` : ''].filter(Boolean).join(' · ');
+  w.hidden = false; w.innerHTML = `<div class="row" style="align-items:center;gap:6px;margin:0"><span class="grow">🏹 화살로 읽은 바람 (${R.n}발): <b>${one}</b></span><button class="btn" id="wReadGo" type="button" style="padding:5px 8px;margin:0">맞추기</button><button class="btn" id="wReadMore" type="button" style="padding:5px 8px;margin:0">${wReadOpen ? '접기' : '자세히'}</button></div>${wReadOpen ? `<div style="margin-top:4px">${readHTML(R, false)}</div>` : ''}`;
+  $('wReadGo').onclick = () => applyRead(R); $('wReadMore').onclick = () => { wReadOpen = !wReadOpen; renderFlag(); placeNudges(); };
+  requestAnimationFrame(() => { try { placeNudges(); } catch (e) {} });
+}
 function updFitNote(){ const el = $('sjFitNote'); if (!el) return; let n = 0; try { n = fixData().length; } catch (e) {} const used = (P.fixFit && P.fixFit.n) || 0, nw = n - used;
   el.innerHTML = n < 10 ? `간격 맞추기에 쓸 기록 ${n}발 / 10발 (맞은 자리에 놓은 발만, 약한·센 바람 섞어서)` : nw >= 10 || !P.fixFit ? `📈 새 기록 <b>${P.fixFit ? nw : n}발</b>이 쌓였습니다 — <b>📈 간격 맞추기</b>를 눌러 보세요` : `마지막으로 맞춘 뒤 새 기록 ${nw}발 (10발 쌓이면 다시 알려 드립니다)`; }
-function renderSheet(){ updFitNote();
+function renderSheet(){ updFitNote(); try { renderNext(); } catch (e) {}
   const dt = new Date(S.date + 'T00:00:00');
   $('sjDate').textContent = `${dt.getMonth() + 1}월 ${dt.getDate()}일 습사일지`;
   fitSheet(); let hits = 0, shots = 0, misses = 0, missHits = 0; const nc = nextCell();
@@ -2194,7 +2277,7 @@ function renderSheet(){ updFitNote();
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
     if (c) { S.sheet[r][a] = null; dropHit(c); saveS(); renderSheet(); renderHits(); draw(); toast(`${r + 1}순 ${a + 1}시 기록을 되돌렸습니다`); return; }   // 표시된 칸은 한 번 더 누르면 되돌림
     dropHit(c);
-    S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 };
+    S.nextShow = true; S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 };
     saveS(); renderSheet(); renderHits(); draw();
   });
   [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage)); $('hTitle').textContent = PAGE_NAMES[curPage];   // 지금 화면 칸만 빨갛게
@@ -2231,7 +2314,7 @@ function magClose(){
   const c = S.sheet[r][a];
   if (where === 'in') {
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
-    dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
+    S.nextShow = !(c && c.miss); dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'zh' || where === 'zx') {   // 위치 모름: ○ / × 로만
     dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'mh' || where === 'mx') {   // 실수한 발: MISS로 남기고 적중률에서 뺀다
