@@ -377,7 +377,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 #pinMag .pmt{color:#fff;font-weight:900;font-size:16px;text-align:center}#pinMag .pmt small{display:block;font-size:12px;font-weight:600;opacity:.8}
 #pinMag .pmbox{width:min(92vw,calc(56vh * 0.9));touch-action:none;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.4)}#pinMag .pmbox svg{display:block;width:100%;height:auto}
 #pinMag .pmInfo{color:#fff;font-size:14px;font-weight:800;min-height:20px}
-#pinMag .pmPad{display:flex;gap:8px;align-items:center;color:#ddd;font-size:12px}#pinMag .pmPad button{width:46px;height:40px;border-radius:10px;border:0;background:#fff;font-size:17px;font-weight:900;cursor:pointer}
+#pinMag .pmPad{display:flex;gap:8px;align-items:center;color:#ddd;font-size:12px}#pinMag .pmPad .pmStep{width:auto;padding:0 10px;font-size:13px;background:#fff6e6}#pinMag .pmPad button{width:46px;height:40px;border-radius:10px;border:0;background:#fff;font-size:17px;font-weight:900;cursor:pointer}
 #pinMag .pmBtns{display:flex;gap:8px;width:min(92vw,420px)}#pinMag .pmBtns .btn{flex:1}
 .sjtipd{margin:6px 0}.sjtipd summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink2)}
 </style>
@@ -796,7 +796,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
   <div class="pmt">📌 내 표 놓기 <small>끌면 천천히(½) 움직여 미세 조정됩니다</small></div>
   <div class="pmbox" id="pmBox"></div>
   <div class="pmInfo" id="pmInfo"></div>
-  <div class="pmPad"><button type="button" data-d="l">◀</button><button type="button" data-d="u">▲</button><button type="button" data-d="d">▼</button><button type="button" data-d="r">▶</button><span>한 번에 2 cm</span></div>
+  <div class="pmPad"><button type="button" data-d="l">◀</button><button type="button" data-d="u">▲</button><button type="button" data-d="d">▼</button><button type="button" data-d="r">▶</button><button type="button" class="pmStep" id="pmStep">2 cm</button></div>
   <div class="pmBtns"><button type="button" class="btn" id="pmNext" hidden>🔵 다음 발 자리로</button><button type="button" class="btn" id="pmCancel">취소</button><button type="button" class="btn red" id="pmOk">✔ 여기로</button></div>
 </div>
 
@@ -1581,10 +1581,15 @@ $('vWindClose').onclick = closeWind; $('vWind').addEventListener('click', e => {
 let pm = null;
 function pmDraw(){
   const W = 360, H = 400, a = pm.p, o = pm.o, ns = S.nextSug, sh = []; S.sheet.forEach(r => r.forEach(c => { if (c && c.z != null) sh.push(c); }));
-  const z0 = -1.6, z1 = 1.6, k = W / (z1 - z0), yc = TH / 2, X = z => (z - z0) * k, Y = y => H / 2 - (y - yc) * k, F = FACE;
+  // 보이는 범위: 과녁 둘레 기본 범위 + 내 표·원래 자리·다음 발이 모두 들어오게 넓힌다 (멀리 옮겨도 화면 밖으로 안 나감)
+  const pts = [a, o, ...(ns ? [ns] : [])], mg = 0.7;
+  let zl = Math.min(-1.6, ...pts.map(q => q.z - mg)), zr = Math.max(1.6, ...pts.map(q => q.z + mg)), yb = Math.min(-0.6, ...pts.map(q => q.y - mg)), yt = Math.max(TH + 0.6, ...pts.map(q => q.y + mg));
+  const k = Math.min(W / (zr - zl), H / (yt - yb)), zc = (zl + zr) / 2, yc = (yb + yt) / 2, z0 = zc - W / 2 / k, z1 = zc + W / 2 / k;
+  const X = z => (z - z0) * k, Y = y => H / 2 - (y - yc) * k, F = FACE;
   let g = `<rect width="${W}" height="${H}" fill="#dfe8ee"/>`;
-  for (let v = -1.5; v <= 1.51; v += 0.5) g += `<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}" stroke="#c9d3da" stroke-width="1"/>`;
-  for (let v = Math.ceil((yc - H / 2 / k) * 2) / 2; v <= yc + H / 2 / k; v += 0.5) g += `<line x1="0" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="#c9d3da" stroke-width="1"/>`;
+  const gs = k > 60 ? 0.5 : 1;
+  for (let v = Math.ceil(z0 / gs) * gs; v <= z1; v += gs) g += `<line x1="${X(v)}" y1="0" x2="${X(v)}" y2="${H}" stroke="#c9d3da" stroke-width="1"/>`;
+  for (let v = Math.ceil((yc - H / 2 / k) / gs) * gs; v <= yc + H / 2 / k; v += gs) g += `<line x1="0" y1="${Y(v)}" x2="${W}" y2="${Y(v)}" stroke="#c9d3da" stroke-width="1"/>`;
   g += `<rect x="${X(-TW / 2)}" y="${Y(TH)}" width="${TW * k}" height="${TH * k}" fill="#f7f5ef" stroke="#9c8f7a" stroke-width="1.5"/><rect x="${X(-F.bandHalf)}" y="${Y(F.bandTop)}" width="${2 * F.bandHalf * k}" height="${(F.bandTop - F.bandBot) * k}" fill="#211c18"/><rect x="${X(-F.boxHalf)}" y="${Y(F.boxTop)}" width="${2 * F.boxHalf * k}" height="${(F.boxTop - F.boxBot) * k}" fill="#211c18"/><circle cx="${X(0)}" cy="${Y(CY)}" r="${F.r * k}" fill="#c8362b"/>`;
   sh.slice(-10).forEach(c => { g += `<circle cx="${X(clamp(c.z, z0 + .05, z1 - .05))}" cy="${Y(c.y)}" r="5" fill="${c.miss ? '#d9901a' : c.hit ? '#123d8a' : '#a8402c'}" stroke="#fff" stroke-width="1.5" opacity=".75"/>`; });
   const cross = (p, col, dash, lab, w = 2.8) => { const x = X(p.z), y = Y(p.y), d = `<circle cx="${x}" cy="${y}" r="13"/><path d="M${x - 22} ${y}H${x - 6}M${x + 6} ${y}H${x + 22}M${x} ${y - 22}V${y - 6}M${x} ${y + 6}V${y + 22}"/>`;
@@ -1599,11 +1604,13 @@ function pmDraw(){
 function openPinMag(){ if (pickOn) setPick(false); const m = myAim(); pm = { p: { ...m }, o: { ...m } }; $('pmNext').hidden = !S.nextSug; $('pinMag').hidden = false; pmDraw(); }
 const pmSet = (z, y) => { pm.p = { z: Math.round(clamp(z, -3, 3) * 1000) / 1000, y: Math.round(clamp(y, -3, 8) * 1000) / 1000 }; pmDraw(); };
 (() => { const box = $('pmBox'); let st = null;
-  box.addEventListener('pointerdown', e => { if (!pm) return; e.preventDefault(); box.setPointerCapture(e.pointerId); st = { x: e.clientX, y: e.clientY, p: { ...pm.p }, sc: pm.W / box.getBoundingClientRect().width }; });
-  box.addEventListener('pointermove', e => { if (!st) return; const f = 0.5 * st.sc / pm.k;   // 손가락 움직임의 절반만: 미세 조정
+  box.addEventListener('pointerdown', e => { if (!pm) return; e.preventDefault(); box.setPointerCapture(e.pointerId); st = { x: e.clientX, y: e.clientY, p: { ...pm.p }, sc: pm.W / box.getBoundingClientRect().width, k: pm.k }; });
+  box.addEventListener('pointermove', e => { if (!st) return; const f = 0.5 * st.sc / st.k;   // 손가락 움직임의 절반만: 미세 조정
     pmSet(st.p.z + (e.clientX - st.x) * f, st.p.y - (e.clientY - st.y) * f); });
+  box.addEventListener('pointerup', () => { if (st) { st = null; pmDraw(); } });
   const end = () => { st = null; }; box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end); })();
-$('pinMag').querySelector('.pmPad').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !pm) return; const d = b.dataset.d, s2 = 0.02;
+let pmS = 0.02; $('pmStep').onclick = e => { e.stopPropagation(); pmS = pmS === 0.02 ? 0.1 : pmS === 0.1 ? 0.5 : 0.02; $('pmStep').textContent = `${Math.round(pmS * 100)} cm`; };
+$('pinMag').querySelector('.pmPad').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (!b || !pm) return; const d = b.dataset.d, s2 = pmS;
   pmSet(pm.p.z + (d === 'r' ? s2 : d === 'l' ? -s2 : 0), pm.p.y + (d === 'u' ? s2 : d === 'd' ? -s2 : 0)); });
 $('pmNext').onclick = () => { if (S.nextSug) pmSet(S.nextSug.z, S.nextSug.y); };
 $('pmCancel').onclick = () => { $('pinMag').hidden = true; pm = null; };
