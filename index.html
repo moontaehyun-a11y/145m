@@ -438,7 +438,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
         <li><b>🎯 다음 발 제안</b>: 일시천금에서 맞은 자리를 놓으면 아래에 카드가 뜹니다. 방금 화살이 홍심에서 얼마나 벗어났는지와 <b>내 표를 어디로 옮길지</b>를 알려 줍니다. 한 발이면 절반만, 같은 쪽으로 2발 이상 몰리면 70%만 고치라고 합니다 (한 발에는 자세 흔들림이 섞이므로). 그 뒤 바람을 바꿔 넣었으면 그 차이도 계산합니다. <b>📌 이 자리로 내 표 옮기기</b>를 누르면 바로 옮겨지고, 후찰풍세 과녁에는 파란 점선 <b>다음 발</b> 자리가 보입니다.</li>
         <li>과녁의 <b style="color:#e08a00">주황 ◎ 안내</b> = 지금 바람·기압·공기밀도라면 옮겨 볼 만한 자리입니다. 옮길지는 직접 정하고, 옮기려면 📌 내 표 놓기로 다시 놓습니다.</li>
         <li><b>〰 안내선</b>: ⚙ 기본표 자리에 <b>고정</b>되어 있어 📌 내 표를 옮겨도 따라 움직이지 않습니다. 가운데 초록 원 = 안 옮겨도 되는 구간, 바깥 고리 숫자 = 그 바람(m/s)일 때 안내 자리, 주황 점선 = 지금 바람이면 안내 자리가 가는 길.</li>
-        <li><b>📈 내 기록으로 안내선</b> (일시천금의 <b>📈 간격 맞추기</b>와 같음): 일시천금에 남은 발마다의 바람·겨눈 표·맞은 자리로 <b>몇 m/s까지 안 밀리는지</b>, <b>그 뒤로 1 m/s마다 얼마나 밀리는지</b>, 평소 버릇을 찾아 안내선을 다시 그립니다. 맞은 자리에 놓은 발이 10발 이상(약한 바람·센 바람 섞어서) 있어야 하고, 쌓일수록 정확해집니다.</li>
+        <li><b>📈 내 기록으로 안내선</b> (일시천금의 <b>📈 간격 맞추기</b>와 같음): 일시천금에 남은 발마다의 바람·겨눈 표·맞은 자리로 <b>몇 m/s까지 안 밀리는지</b>, <b>그 뒤로 1 m/s마다 얼마나 밀리는지</b>, 평소 버릇을 찾아 안내선을 다시 그립니다. 맞은 자리에 놓은 발이 10발 이상(약한 바람·센 바람 섞어서) 있어야 하고, 쌓일수록 정확해집니다. 안내선 위에는 지난 발들이 바람 세기 색 점(회녹 약 · 파랑 · 주황 · 빨강 셈)으로 나오고, <b>⦁ 기록 점</b> 버튼으로 점만 숨길 수 있습니다.</li>
       </ul>
     </details></section>
     <section data-i="2" hidden>
@@ -523,7 +523,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <div class="fixRow" id="fixRow" hidden><span class="fxn">↔ 좌우 바람</span><button type="button" class="fxb" id="fixZm">−</button><b id="fixZv"></b><button type="button" class="fxb" id="fixZp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↕ 앞뒤 바람</span><button type="button" class="fxb" id="fixXm">−</button><b id="fixXv"></b><button type="button" class="fxb" id="fixXp">+</button><span>까지 같은 표</span><span class="fxbr"></span><button type="button" class="fxl" id="fixLearn">📈 내 기록으로 안내선</button><span class="fixSt" id="fixSt"></span></div>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
-      <div class="row btnrow"><button class="btn tog" id="wxBtn" hidden title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="testBtn" hidden title="테스트로 쏴서 표 점검하기"><span class="bi">🎯</span>표 테스트</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>바람 지우기</button><button class="btn tog" id="rhoBtn" title="공기밀도 직접 넣기"><span class="bi">🌡</span>공기밀도</button></div>
+      <div class="row btnrow"><button class="btn tog" id="wxBtn" hidden title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="dotBtn" title="안내선 위 지난 기록 점 보이기/숨기기"><span class="bi">⦁</span>기록 점</button><button class="btn tog" id="testBtn" hidden title="테스트로 쏴서 표 점검하기"><span class="bi">🎯</span>표 테스트</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>바람 지우기</button><button class="btn tog" id="rhoBtn" title="공기밀도 직접 넣기"><span class="bi">🌡</span>공기밀도</button></div>
     </div>
 
     <!-- ③ 설정한 표로 쏘고 확인 -->
@@ -795,6 +795,7 @@ let S = load('gukgung1-today', TODAY0());
 const saveP = () => store('gukgung1-pers', P), saveS = () => store('gukgung1-today', S);
 var basePick = false;   // 개인 기준: 과녁에서 손으로 기준표 찍기 중
 let ptab = (() => { try { return localStorage.getItem('gukgung1-ptab') || 'wind'; } catch (e) { return 'wind'; } })();
+let showDots = (() => { try { return localStorage.getItem('gukgung1-dots') !== '0'; } catch (e) { return true; } })();
 let guide = (() => { try { return localStorage.getItem('gukgung1-guide') !== '0'; } catch (e) { return true; } })();
 
 // ---------- 표 계산 ----------
@@ -953,7 +954,7 @@ function drawFixGuide(g, X, Y, s){
   g.save(); g.globalCompositeOperation = 'difference'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.setLineDash([4, 4]);
   for (let n = 1; n <= N; n++) { g.lineWidth = n % 5 === 0 ? 2 : 1.3; g.beginPath(); g.ellipse(cx, cy, n * kz, n * kx, 0, 0, Math.PI * 2); g.stroke(); }
   g.restore();
-  if (P.fixFit) fixData().slice(-60).forEach(d => { const px = cx + (d.oz - P.fixFit.cz) * s, py = cy - (d.oy - P.fixFit.cy) * s; g.beginPath(); g.arc(px, py, 3.2, 0, Math.PI * 2); g.fillStyle = windCol(d.sp); g.globalAlpha = .75; g.fill(); g.globalAlpha = 1; });
+  if (P.fixFit && showDots) fixData().slice(-60).forEach(d => { const px = cx + (d.oz - P.fixFit.cz) * s, py = cy - (d.oy - P.fixFit.cy) * s; g.beginPath(); g.arc(px, py, 3.2, 0, Math.PI * 2); g.fillStyle = windCol(d.sp); g.globalAlpha = .75; g.fill(); g.globalAlpha = 1; });
   // 지금 바람 방향으로 세지면 안내 자리가 가는 길 (좌우·앞뒤 고정 구간을 따로 넘으며 꺾일 수 있다)
   if (sp > 0.1) { const uz = w.z / sp, ux = w.x / sp, P2 = v => [cx - kz * exW(v * uz, Tz), cy + kx * exW(v * ux, Tx)], vmax = sp + 3;
     g.save(); g.strokeStyle = dark ? 'rgba(255,214,120,.95)' : 'rgba(224,138,0,.95)'; g.fillStyle = g.strokeStyle; g.lineWidth = 2.5; g.setLineDash([7, 5]); g.beginPath();
@@ -1030,7 +1031,7 @@ function onSlide(){
   S.pressure = +$('sP').value;
   saveS(); syncSliders(); renderWxCard(); draw();
 }
-$('guideBtn').onclick = () => { guide = !guide; try { localStorage.setItem('gukgung1-guide', guide ? '1' : '0'); } catch (e) {} $('guideBtn').style.opacity = guide ? 1 : 0.4; draw(); };
+$('guideBtn').onclick = () => { guide = !guide; try { localStorage.setItem('gukgung1-guide', guide ? '1' : '0'); } catch (e) {} $('guideBtn').style.opacity = guide ? 1 : 0.4; if ($('dotBtn')) $('dotBtn').style.opacity = showDots && guide ? 1 : 0.4; draw(); };
 
 
 
@@ -1442,7 +1443,7 @@ function hitWords(m){
 function renderFix(){
   const aimT = ptab === 'aim'; $('aimMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'aim') === aimT));
   $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = !aimT; if (!aimT) try { renderFlag(); } catch (e) {}
-  $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; ['wxClear', 'rhoBtn'].forEach(id => $(id).hidden = aimT);
+  $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; $('dotBtn').hidden = !aimT; $('dotBtn').style.opacity = showDots && guide ? 1 : 0.4; ['wxClear', 'rhoBtn'].forEach(id => $(id).hidden = aimT);
   $('pickBtn').innerHTML = '<span class="bi">📌</span>내 표 놓기'; $('pickBtn').title = '과녁에서 내 표 자리를 손가락으로 놓기';
   const w = effW(), sp = Math.hypot(w.x, w.z), T = fixT(), pn = pTotN();
   $('wSum').innerHTML = `${sp < 0.05 ? '바람 없음' : `${windWords(S.w)} · ${sp.toFixed(1)} m/s`}<small>${pn ? `${pn > 0 ? '⬇ 누르는' : '⬆ 올리는'} 바람 ${Math.abs(pn)}칸 · ` : ''}공기밀도 ${S.rho ? `${rhoPct() >= 0 ? '+' : ''}${rhoPct().toFixed(1)}%` : '반영 안 함'}</small>`;
@@ -1456,6 +1457,9 @@ function setTab(t){ ptab = t; try { localStorage.setItem('gukgung1-ptab', t); } 
   renderFix(); placeNudges(); draw(); }
 $('aimMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.m !== ptab) setTab(b.dataset.m); });
 $('rhoBtn').onclick = () => openRho();
+$('dotBtn').onclick = () => { if (!guide) { toast('기록 점은 〰 안내선 위에 나옵니다 — 안내선을 먼저 켜세요'); return; }
+  if (!P.fixFit) { toast('기록 점은 📈 간격 맞추기를 한 번 하면 나옵니다'); return; }
+  showDots = !showDots; try { localStorage.setItem('gukgung1-dots', showDots ? '1' : '0'); } catch (e) {} renderFix(); draw(); toast(showDots ? '기록 점을 보입니다' : '기록 점을 숨겼습니다 (안내선은 그대로)'); };
 $('flagRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flag = b.dataset.v === 'null' ? null : +b.dataset.v; saveS(); renderFlag(); try { renderNext(); } catch (er) {} });
 [['fixZm', 'z', -0.5], ['fixZp', 'z', 0.5], ['fixXm', 'x', -0.5], ['fixXp', 'x', 0.5]].forEach(([id, ax, d]) => $(id).onclick = () => { if (ax === 'z') P.fixTz = clamp(fixTz() + d, 0, 8); else P.fixTx = clamp(fixTx() + d, 0, 8); saveP(); renderFix(); syncSliders(); renderWxCard(); draw(); });
 // ---------- 내 기록으로 안내선: 그때 바람 + 겨눈 표 + 맞은 자리로 '얼마까지 안 밀리고, 그 뒤로 얼마나 밀리는지' 찾기 ----------
