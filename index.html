@@ -148,7 +148,7 @@ button,.btn,.ic,.nudge,input[type=range],label{touch-action:manipulation;-webkit
 input[type=range]{touch-action:pan-y}
 .stage,.pages,#pg1{touch-action:pan-y}
 .nudge{touch-action:none}
-.pintab{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;min-height:62px;padding:4px 2px;border:2px solid #c2362b;border-radius:14px;font:inherit;font-size:12.5px;line-height:1.2;color:#a02a20;cursor:pointer}.pintab .pi{font-size:20px;line-height:1.1}.pintab.on{background:#c2362b;color:#fff;box-shadow:0 0 0 4px rgba(194,54,43,.25)}   /* 길게 누르기(연속 이동) 도중 화면이 끌려가 끊기지 않게 */
+.pintab{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;min-height:62px;padding:4px 2px;border:2px solid #c2362b;border-radius:14px;font:inherit;font-size:12.5px;line-height:1.2;color:#a02a20;cursor:pointer}.pintab .pi{font-size:20px;line-height:1.1}.flagtab{border-color:#2864dc;color:#1d4fb0}.pintab.on{background:#c2362b;color:#fff;box-shadow:0 0 0 4px rgba(194,54,43,.25)}   /* 길게 누르기(연속 이동) 도중 화면이 끌려가 끊기지 않게 */
 .veil,.sheet,#tut{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .pages{position:absolute;inset:0;display:flex;width:300%;transition:transform .28s ease}
@@ -532,6 +532,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
     <button class="nudge glass pn" id="pDn" hidden>⬇<b>누르는<br>바람</b><small id="pDnv"></small></button>
     <button class="nudge glass pn" id="pUp" hidden>⬆<b>올리는<br>바람</b><small id="pUpv"></small></button>
     <div class="windsign" id="windSign" hidden></div>
+    <button class="pintab glass flagtab" id="flagTab" type="button" hidden><span class="pi">🚩</span><b>바람<br>설정</b></button>
     <button class="pintab glass" id="pinTab" type="button" hidden><span class="pi">📌</span><b>내 표<br>놓기</b></button>
     <div class="glass hitask" id="hitAsk" hidden></div>
     <!-- ② 표잡기: 반투명 슬라이더 -->
@@ -560,7 +561,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
       <div class="sjnext" id="sjNext" hidden></div>
       <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo" hidden>↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
       <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button><button class="btn grow" id="sjFit">📈 간격 맞추기</button></div>
       <div class="row" style="margin-top:8px"><button class="btn grow" id="sjExp">📸 기록 이미지 저장</button></div>
       <div id="pAimSlot"></div>
@@ -790,6 +791,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
   </div>
 </div>
 <div id="toast"></div>
+<div class="veil" id="vWind" hidden><div class="sheet" id="vWindIn" style="max-width:480px;padding:12px"><div class="row" style="align-items:center;margin-bottom:6px"><h2 class="grow" style="margin:0">🚩 바람 설정</h2><button class="btn" id="vWindClose" type="button">닫기</button></div><div id="vWindSlot"></div></div></div>
 <div id="pinMag" hidden>
   <div class="pmt">📌 내 표 놓기 <small>끌면 천천히(½) 움직여 미세 조정됩니다</small></div>
   <div class="pmbox" id="pmBox"></div>
@@ -966,7 +968,7 @@ function draw(){
     label(g, '맞아야 할 자리', X(ex.z) + 16, Y(ex.y) + 18, '#1f5fbf');
     S.shots.forEach((p, i) => { g.fillStyle = '#123d8a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(p.z), Y(p.y), 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, X(p.z), Y(p.y) + 0.5); });
   } else if (basePick) { mark(g, X(P.baseZ || 0), Y(P.baseY), '#1f5fbf', '기준표 (바람 없을 때)'); }
-  else { drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '내 표');
+  else { drawPungi(g, X, Y, s); drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '내 표');
     if (S.nextSug && Math.hypot(S.nextSug.z - a.z, S.nextSug.y - a.y) > 0.03) { const nx = X(S.nextSug.z), ny = Y(S.nextSug.y); g.save(); g.setLineDash([3, 3]); g.lineWidth = 2.2; g.strokeStyle = '#2864dc';
       g.beginPath(); g.arc(nx, ny, 11, 0, Math.PI * 2); g.moveTo(nx - 16, ny); g.lineTo(nx + 16, ny); g.moveTo(nx, ny - 16); g.lineTo(nx, ny + 16); g.stroke(); g.setLineDash([]);
       g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText('다음 발', nx, ny - 20); g.fillStyle = '#1d4fb0'; g.fillText('다음 발', nx, ny - 20); g.restore(); }
@@ -991,6 +993,21 @@ function drawFixGuide(g, X, Y, s){
   lab(Tz === Tx ? `~${nf(Tz)} m/s` : `↔~${nf(Tz)} ↕~${nf(Tx)}`, cx, cy + Math.max(10, 0.5 * kx) + 9);
   const st = N > 8 ? 2 : 1;
   for (let n = st; n <= N; n += st) { lab(nf(Tz + n), cx + n * kz, cy - 7); lab(nf(Tx + n), cx + 9, cy - n * kx); }
+  g.restore();
+}
+// 과녁 옆 풍기: 지금 바람 쪽으로 날린다 (좌우 바람은 옆으로, 맞바람·뒷바람은 짧게 보임)
+function drawPungi(g, X, Y, s){
+  const w = effW(), sp = Math.hypot(w.x, w.z), px = X(-TW / 2 - 0.55), base = Y(0), top = Y(TH + 0.9), fh = Math.max(10, 0.38 * s);
+  g.save(); g.strokeStyle = '#5a5148'; g.lineWidth = Math.max(2, 0.04 * s); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, base); g.lineTo(px, top); g.stroke();
+  g.fillStyle = '#5a5148'; g.beginPath(); g.arc(px, top, Math.max(2.5, 0.05 * s), 0, Math.PI * 2); g.fill();
+  const t = performance.now() / 1000, col = sp < 0.1 ? '#9a9184' : windCol(sp);
+  if (sp < 0.3) { g.fillStyle = col; g.beginPath(); g.moveTo(px, top + 2); g.lineTo(px + fh * 0.35, top + fh * 1.3); g.lineTo(px, top + fh * 1.1); g.closePath(); g.fill(); }
+  else { const L = (0.45 + 0.75 * Math.min(sp / 6, 1)) * s, side = w.z / sp, hx = (Math.abs(side) < 0.25 ? 0.25 * (side < 0 ? -1 : 1) : side) * L,
+      droop = fh * 0.9 * (1 - Math.min(sp / 5, 1)), wav = Math.sin(t * 6) * fh * 0.12 * Math.min(sp / 3, 1);
+    g.fillStyle = col; g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(px, top + 2);
+    g.quadraticCurveTo(px + hx * 0.5, top + 2 + wav + droop * 0.4, px + hx, top + fh * 0.5 + droop); g.quadraticCurveTo(px + hx * 0.5, top + fh - wav + droop * 0.5, px, top + fh); g.closePath(); g.fill(); g.stroke(); }
+  g.font = `800 ${Math.max(10, Math.round(0.2 * s))}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = '#3d362f';
+  const tx = sp < 0.1 ? '무풍' : `${sp.toFixed(1)}`; g.strokeText(tx, px, base + Math.max(12, 0.25 * s)); g.fillText(tx, px, base + Math.max(12, 0.25 * s));
   g.restore();
 }
 function label(g, t, x, y, col){ g.font = '800 13px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
@@ -1239,6 +1256,7 @@ function placeNudges(){
   ['nU', 'nD', 'nL', 'nR', 'pDn', 'pUp'].forEach(id => $(id).hidden = !show);
   const pin = S.step === 2 && $('vPers').hidden && !basePick; $('pinTab').hidden = !pin;   // 📌 내 표 놓기: 두 탭 모두 과녁 화면 오른쪽 위 (바람 버튼과 겹치지 않는 자리)
   if (pin) $('pinTab').style.cssText = 'right:10px;top:8px';
+  $('flagTab').hidden = !pin; if (pin) $('flagTab').style.cssText = 'left:10px;top:8px';
   if (!show || !view) return;
   // 실제 화면에서 위 카드·아래 판의 자리를 재서, 버튼이 슬라이더 판이나 날씨 카드를 덮지 않게 그 사이에만 둔다
   const st = cv.getBoundingClientRect(), w = st.width;
@@ -1541,6 +1559,10 @@ $('fixLAll').onclick = () => fixApply(true); $('fixLGap').onclick = () => fixApp
 let pickOn = false, pickDrag = false;
 function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on);  if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 오른쪽 위 📌 탭(끝내기)을 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
 $('pickBtn').onclick = () => setPick(!pickOn); $('pinTab').onclick = () => openPinMag();
+// 🚩 바람 설정: 과녁 왼쪽 위 탭 → 바람 설정 패널을 띄운다 (패널을 잠시 이 창으로 옮김)
+$('flagTab').onclick = () => { $('vWindSlot').appendChild($('pAim')); setTab('wind'); $('vWind').hidden = false; };
+const closeWind = () => { const sl = $('pAimSlot'); sl.parentNode.insertBefore($('pAim'), sl); $('vWind').hidden = true; placeNudges(); draw(); };
+$('vWindClose').onclick = closeWind; $('vWind').addEventListener('click', e => { if (e.target === $('vWind')) closeWind(); });
 // ---------- 내 표 놓기: 크게 보며 미세 조정 (기록할 때 돋보기처럼) ----------
 let pm = null;
 function pmDraw(){
