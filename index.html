@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#f3efe6">
-<meta name="apple-mobile-web-app-title" content="오늘의바람1">
+<meta name="apple-mobile-web-app-title" content="바람읽기">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>오늘의바람</title>
+<title>바람 읽기</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -129,7 +129,8 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .fxbr{flex-basis:100%;height:0}
 .flagRow{display:flex;gap:10px;margin:4px 0 2px;align-items:center;font-size:12.5px}.flagRow .fgt{line-height:1.5}.flagRow .fgx{margin-top:4px;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}.flagRow>span{white-space:nowrap;font-weight:800;margin-right:2px}.flagRow button{flex:none;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:8px;padding:4px 7px;font:inherit;font-size:12px;cursor:pointer}.flagRow button.on{background:#2864dc;color:#fff;border-color:transparent}
 .wread{background:#eef3ff;border-radius:10px;padding:6px 8px;margin:4px 0;font-size:12.5px;line-height:1.5}.wread button{margin-top:4px}
-.sjnext{position:sticky;bottom:8px;z-index:4;margin-top:10px;background:#fffdf8;border:2px solid #e08a00;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:13.5px;line-height:1.55}.sjnext h4{margin:0 0 4px;font-size:15px}.sjnext .big{font-size:16px;font-weight:900;color:#a02a20}.sjnext .sm{font-size:12px;color:var(--ink2)}.sjnext .row{gap:6px;margin-top:8px}.sjnext .nxbox{display:flex;gap:10px;align-items:flex-start}.sjnext .nxbox>svg{flex:1.45;min-width:0}.nxside{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.nxmv{font-size:17px;font-weight:900;color:#1d4fb0;line-height:1.25}.nxw{display:flex;gap:6px}.nxi{flex:1;display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #eadfcd;border-radius:10px;padding:5px 2px;text-align:center}.nxi b{font-size:15px;line-height:1.1}.nxi b small{font-size:10px}.nxi span{font-size:10.5px;color:var(--ink2);line-height:1.2}.nxp{font-size:34px;line-height:60px;height:60px;font-weight:900}
+.sjnext{position:relative;margin:4px 0 8px;padding:8px 10px!important;background:#fffdf8;border:2px solid #e08a00;border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:13.5px;line-height:1.55}.sjnext h4{margin:0 0 4px;font-size:15px}.sjnext .big{font-size:16px;font-weight:900;color:#a02a20}.sjnext .sm{font-size:12px;color:var(--ink2)}.sjnext .row{gap:6px;margin-top:8px}.sjnext .nxbox{display:flex;gap:10px;align-items:flex-start}.sjnext .nxbox>svg{flex:1.45;min-width:0}.nxside{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}.nxmv{font-size:17px;font-weight:900;color:#1d4fb0;line-height:1.25}.nxw{display:flex;gap:6px}.nxi{flex:1;display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #eadfcd;border-radius:10px;padding:5px 2px;text-align:center}.nxi b{font-size:15px;line-height:1.1}.nxi b small{font-size:10px}.nxi span{font-size:10.5px;color:var(--ink2);line-height:1.2}.nxp{font-size:34px;line-height:60px;height:60px;font-weight:900}
+.nxline{display:flex;align-items:center;gap:8px}.nxh{font-size:14px;white-space:nowrap}.nxline .nxmv{flex:1;font-size:16px}.nxwi{display:flex;align-items:center;gap:4px;font-size:12.5px}.nxwi .wch{position:static!important;box-shadow:none}
 .sjnext .x{float:right;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink2)}.fxn{min-width:72px;font-weight:800}
 .fixSt{flex-basis:100%;font-size:12px;color:var(--ink2)}.fixSt b{color:#a02a20;font-size:12px;min-width:0}
 .btnrow{margin-top:6px;gap:5px;flex-wrap:nowrap}.btnrow .btn{flex:1 1 0;padding:5px 1px;white-space:nowrap;line-height:1.1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}.btnrow .bi{font-size:15px;line-height:1}   /* 아이콘 위, 글자 아래 — 좁은 화면에서도 글자가 잘리지 않게 */
@@ -360,6 +361,18 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 #vTer .ttog{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;padding:8px 10px;border:2px solid #c2362b;border-radius:12px;background:#fff}
 #vTer .ttog input{width:22px;height:22px;accent-color:#c2362b}
 #vTer .tsum{display:inline-block;margin-top:3px;color:var(--ink2)}
+/* ===== 버전1 간단 모드: 바람 읽기 한 화면 (위: 과녁 · 아래: 오늘 습사) ===== */
+:root{--hh:52px}
+#intro,.wxcard,.tabs4,#b3d,#terBtn,#pg3,#motto{display:none!important}
+header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .htitle{font-size:19px;font-weight:900}
+.pages{flex-direction:column;width:100%!important;transform:none!important;transition:none}
+#pg1{width:100%;height:46%;flex:none}
+#pg2{width:100%;height:54%;flex:none;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:2px solid var(--line);background:var(--paper)}
+#pg2 .sj{padding-top:8px}
+#pAim{position:static!important;max-width:none;margin:10px 0 0;background:#fff;border:1px solid var(--line);box-shadow:none}
+#pAim .hint{display:none}
+.wbadge{position:absolute;left:8px;bottom:10px;z-index:3;background:rgba(255,255,255,.88);border-radius:12px;padding:5px 9px;font-size:13px;font-weight:900;line-height:1.3;box-shadow:0 1px 6px rgba(0,0,0,.12);pointer-events:none;max-width:40%}.wbadge small{display:block;font-size:11px;font-weight:600;color:var(--ink2)}
+.sjtipd{margin:6px 0}.sjtipd summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -489,7 +502,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 <div id="motto" aria-live="polite"></div>
 <header>
   <div class="hrow">
-  <span class="htw" hidden><b class="htitle" id="hTitle">후찰풍세</b><small id="hHan">後察風勢</small></span>
+  <span class="htw"><b class="htitle" id="hTitle">🏹 바람 읽기</b><small id="hHan"></small></span>
   <nav class="tabs4"><button type="button" id="terBtn">선찰지형<small>先察地形</small></button><button type="button" id="nav0" class="on">후찰풍세<small>後察風勢</small></button><button type="button" id="nav1">일시천금<small>一矢千金</small></button><button type="button" id="nav2">반구제기<small>反求諸己</small></button></nav>
 
   <button class="ic" id="b3d" hidden aria-label="바람 3D 보기" title="바람 3D 보기" style="font-size:13px;font-weight:800">3D</button>
@@ -502,6 +515,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 <main>
   <div class="stage"><div class="pages" id="pages"><div class="page" id="pg1">
     <canvas id="cv"></canvas>
+    <div class="wbadge" id="wBadge"></div>
 
     <!-- ② 과녁 상하좌우 바람 버튼: 누를 때마다 0.2 m/s, 누르고 있으면 계속 -->
     <button class="nudge glass" id="nU" data-k="x" data-d="-1" hidden>▼<b>맞바람</b><small id="nUv"></small></button>
@@ -535,12 +549,14 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="page" id="pg2">
     <div class="sj">
       <div class="sj-h"><b id="sjDate"></b><span class="grow"></span><span id="sjSum"></span></div>
-      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>⚠️ 실수한 발은 떠오른 화면 아래 <b>실수 칸</b>에 놓으세요 (MISS · 적중률에서 뺌)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
-      <table class="sjt" id="sjTbl"></table>
+      <details class="sjtipd"><summary>ⓘ 기록하는 방법</summary><div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>⚠️ 실수한 발은 떠오른 화면 아래 <b>실수 칸</b>에 놓으세요 (MISS · 적중률에서 뺌)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div></details>
       <div class="sjnext" id="sjNext" hidden></div>
+      <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
       <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button><button class="btn grow" id="sjFit">📈 간격 맞추기</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn grow" id="sjExp">📸 기록 이미지 저장</button></div>
+      <div id="pAimSlot"></div>
       <div class="hint" id="sjFitNote" style="margin:6px 2px 0"></div>
       <div class="hint" style="margin-top:6px">습사는 기록할 때마다 이 기기에 날짜별로 자동 저장됩니다.</div>
     </div>
@@ -728,7 +744,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 </div>
 <div class="veil" id="vExp" hidden>
   <div class="sheet expsheet" style="max-width:440px">
-    <h2>오늘 습사 내보내기</h2>
+    <h2>기록 이미지 저장</h2>
     <div class="expwrap"><img id="expImg" alt="오늘 습사 그림" style="width:100%;border-radius:10px;border:1px solid var(--line);display:block"></div>
     <p class="hint" style="margin:8px 0">아이폰: 아래 <b>앨범에 저장</b> → <b>이미지 저장</b>을 누르세요. 그림을 <b>길게 눌러</b> '사진 앱에 추가'로 저장해도 됩니다.</p>
     <div class="row"><button class="btn red grow" id="expShare">📲 앨범에 저장</button><button class="btn grow" id="expDown">⬇ 내려받기</button><button class="btn" id="expClose">닫기</button></div>
@@ -865,9 +881,9 @@ function draw(){
   // 표잡기: 위 정보 카드 + ▲ 버튼 아래, 아래 ▼·기압풍 버튼 위까지만 과녁을 그린다 → 표를 올리거나 내려도 가려지지 않게
   const nudgeRow = S.step === 2 && $('vPers').hidden && !basePick ? 56 : 0;
   const topH = 8 + nudgeRow;
-  const panel = !$('vPers').hidden ? $('vPers').querySelector('.sheet') : !$('pAim').hidden ? $('pAim') : !$('pCheck').hidden ? $('pCheck') : null;
+  const panel = !$('vPers').hidden ? $('vPers').querySelector('.sheet') : !$('pAim').hidden && $('pg1').contains($('pAim')) ? $('pAim') : !$('pCheck').hidden ? $('pCheck') : null;
   // 쏘고 확인 단계는 아래 판에 가려지지 않게 판 높이만큼 비워 둔다 (짧은 화살도 누를 수 있게)
-  const botH = basePick ? $('bpBar').offsetHeight + 16 : panel ? panel.offsetHeight * (!$('vPers').hidden ? 0.85 : S.step === 3 ? 1 : S.step === 2 ? 1 : 0.55) + 12 + nudgeRow : 12;
+  const botH = basePick ? $('bpBar').offsetHeight + 16 : panel ? panel.offsetHeight * (!$('vPers').hidden ? 0.85 : S.step === 3 ? 1 : S.step === 2 ? 1 : 0.55) + 12 + nudgeRow : 12 + nudgeRow;
   const a = aim(), c0 = center0();
   // 과녁 둘레 여백: 아래로 1.6 m(짧은 화살), 위로 0.6 m, 좌우 0.9 m까지 늘 보이게
   const mg = S.step === 3 ? { s: 0.9, b: 1.6, t: 0.6 } : !$('vPers').hidden ? { s: 0.1, b: 0.15, t: 0.15 } : { s: 0.3, b: 0.35, t: 0.35 };
@@ -1219,7 +1235,7 @@ function placeNudges(){
   // 실제 화면에서 위 카드·아래 판의 자리를 재서, 버튼이 슬라이더 판이나 날씨 카드를 덮지 않게 그 사이에만 둔다
   const st = cv.getBoundingClientRect(), w = st.width;
   const top = 8;
-  const panTop = $('pAim').getBoundingClientRect().top - st.top - 8;
+  const panTop = Math.min($('pAim').getBoundingClientRect().top - st.top, st.height) - 8;
   const BH = 50, midY = top + (panTop - top) / 2 - BH / 2;
   const by = Math.max(top + BH + 6, panTop - BH);   // 아래 줄 (뒷바람·기압풍)
   $('nU').style.cssText = `left:${w / 2 - 26}px;top:${top}px`;
@@ -1443,10 +1459,11 @@ function hitWords(m){
 function renderFix(){
   const aimT = ptab === 'aim'; $('aimMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'aim') === aimT));
   $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = !aimT; if (!aimT) try { renderFlag(); } catch (e) {}
-  $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; $('dotBtn').hidden = !aimT; $('dotBtn').style.opacity = showDots && guide ? 1 : 0.4; ['wxClear', 'rhoBtn'].forEach(id => $(id).hidden = aimT);
+  $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; $('dotBtn').hidden = !aimT; $('dotBtn').style.opacity = showDots && guide ? 1 : 0.4; $('wxClear').hidden = aimT; $('rhoBtn').hidden = true;
   $('pickBtn').innerHTML = '<span class="bi">📌</span>내 표 놓기'; $('pickBtn').title = '과녁에서 내 표 자리를 손가락으로 놓기';
   const w = effW(), sp = Math.hypot(w.x, w.z), T = fixT(), pn = pTotN();
-  $('wSum').innerHTML = `${sp < 0.05 ? '바람 없음' : `${windWords(S.w)} · ${sp.toFixed(1)} m/s`}<small>${pn ? `${pn > 0 ? '⬇ 누르는' : '⬆ 올리는'} 바람 ${Math.abs(pn)}칸 · ` : ''}공기밀도 ${S.rho ? `${rhoPct() >= 0 ? '+' : ''}${rhoPct().toFixed(1)}%` : '반영 안 함'}</small>`;
+  $('wSum').innerHTML = `${sp < 0.05 ? '바람 없음' : `${windWords(S.w)} · ${sp.toFixed(1)} m/s`}<small>${pn ? `${pn > 0 ? '⬇ 누르는' : '⬆ 올리는'} 바람 ${Math.abs(pn)}칸` : '누르는·올리는 바람 없음'}${S.wAuto && Math.abs(S.wAuto.x - S.w.x) < 0.05 && Math.abs(S.wAuto.z - S.w.z) < 0.05 ? ' · 🏹 화살로 읽음' : ''}</small>`;
+  $('wBadge').innerHTML = $('wSum').innerHTML;
   $('fixZv').textContent = `${fixTz().toFixed(1)} m/s`; $('fixXv').textContent = `${fixTx().toFixed(1)} m/s`;
   const m = myAim(), g = sugg(), dz = cm(g.z - m.z), dy = cm(g.y - m.y);
   const mv = [dy && `${dy > 0 ? '위로' : '아래로'} ${Math.abs(dy)} cm`, dz && `${dz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(dz)} cm`].filter(Boolean).join(', ');
@@ -1481,6 +1498,7 @@ function fixFit(D){
 }
 let fixRes = null;
 $('sjFit').onclick = () => $('fixLearn').onclick();
+$('sjExp').onclick = () => $('bgExport').click();
 $('fixLearn').onclick = () => {
   $('fixLUndo').hidden = !P.fixPrev;
   const D = fixData(), body = $('fixLBody'); $('vFixL').hidden = false;
@@ -2257,10 +2275,10 @@ function renderNext(){
   const el = $('sjNext'); if (!el) return; const R = S.nextShow ? arrowRead() : null;
   if (!R) { el.hidden = true; return; }
   const a0 = myAim(), mv = [cmS(R.nx.z - a0.z, '오른쪽', '왼쪽'), cmS(R.nx.y - a0.y, '위', '아래')].filter(Boolean).join(' · ');
-  el.innerHTML = `<button class="x" id="nxClose" type="button" aria-label="닫기">×</button><h4>🎯 다음 발</h4>
-    <div class="nxbox">${nextSVG(R)}<div class="nxside">${mv ? `<div class="nxmv">📌 ${mv}</div>` : '<div class="nxmv" style="color:#0b6b3d">내 표 그대로</div>'}${windBig(R)}<div class="sm">🏹 화살로 읽은 바람 · ${R.n}발${autoWind() ? ' · 바람 칸에 자동으로 들어갑니다' : ''}</div></div></div>
-    ${nxOpen ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #e7d9bf">${readHTML(R)}<br><span class="sm">${R.fz === 0.7 || R.fy === 0.7 ? '같은 쪽으로 몰려 70%' : '한 발이라 절반만'} 고친 자리입니다.</span></div>` : ''}
-    <div class="row">${mv ? '<button class="btn red grow" id="nxMove" type="button">📌 옮기기</button>' : ''}<button class="btn grow" id="nxWind" type="button">${autoWind() ? '🌬 자동 ✓' : '🌬 바람 넣기'}</button><button class="btn" id="nxMore" type="button">${nxOpen ? '접기' : '자세히'}</button></div>`;
+  const w = { x: R.wx != null ? R.wx : 0, z: R.wz }, pn = R.pressN;
+  el.innerHTML = `<div class="nxline"><b class="nxh">🎯 다음 발</b><span class="nxmv">${mv ? `📌 ${mv}` : '내 표 그대로'}</span><span class="nxwi">${windMini(w)}${pn ? `<b style="color:${pn > 0 ? '#e08a00' : '#2f6aa8'}">${pn > 0 ? '⬇' : '⬆'}${Math.abs(pn)}칸</b>` : ''}</span><button class="x" id="nxClose" type="button" aria-label="닫기">×</button></div>
+    ${nxOpen ? `<div class="nxbox" style="margin-top:6px">${nextSVG(R)}<div class="nxside">${windBig(R)}<div class="sm">🏹 화살로 읽은 바람 · ${R.n}발</div></div></div><div style="margin-top:8px;padding-top:6px;border-top:1px dashed #e7d9bf">${readHTML(R)}<br><span class="sm">${R.fz === 0.7 || R.fy === 0.7 ? '같은 쪽으로 몰려 70%' : '한 발이라 절반만'} 고친 자리입니다.</span></div>` : ''}
+    <div class="row" style="margin-top:6px">${mv ? '<button class="btn red grow" id="nxMove" type="button">📌 옮기기</button>' : ''}<button class="btn grow" id="nxWind" type="button">${autoWind() ? '🌬 자동 ✓' : '🌬 바람 넣기'}</button><button class="btn" id="nxMore" type="button">${nxOpen ? '접기' : '그림·자세히'}</button></div>`;
   el.hidden = false; S.nextSug = mv ? R.nx : null;
   $('nxClose').onclick = () => { S.nextShow = false; S.nextSug = null; saveS(); renderNext(); draw(); };
   $('nxMore').onclick = () => { nxOpen = !nxOpen; renderNext(); };
@@ -2335,7 +2353,7 @@ function renderSheet(){ updFitNote(); try { renderNext(); } catch (e) {}
     S.nextShow = true; S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: Math.round((pShift() + dShift() + pwShift()) * 100) / 100, fm: isFix() ? 1 : 0 };
     saveS(); renderSheet(); renderHits(); draw();
   });
-  [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage)); $('hTitle').textContent = PAGE_NAMES[curPage];   // 지금 화면 칸만 빨갛게
+  [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage));    // 지금 화면 칸만 빨갛게
 }
 
 // 습사 칸을 누르고 있으면: 그 칸의 과녁과 둘레가 크게 떠오르고, 손가락을 옮겨 맞은 자리에 놓은 뒤 떼면 기록된 뒤 다시 작아진다.
@@ -2479,8 +2497,8 @@ const PAGE_NAMES = ['후찰풍세', '일시천금', '반구제기'];
 const CONCEPT = {   // 활쏘기의 네 가르침 — 화면마다 하나씩
   선찰지형: ['先察地形', '먼저 지형을 살펴라.'], 후찰풍세: ['後察風勢', '그다음에 바람의 기세와 흐름을 살펴라.'],
   일시천금: ['一矢千金', '화살 한 발의 가치는 천금과 같다.'], 반구제기: ['反求諸己', '빗나간 화살의 원인을 밖이 아닌, 자기 자신에게서 찾아라.'] };
-function showMotto(name, ter){   // 화면에 들어설 때 그 화면의 가르침을 잠깐 띄운다
-  const m = $('motto'), c = CONCEPT[name]; if (!m || !c || document.getElementById('intro')) return;
+function showMotto(name, ter){   // 화면에 들어설 때 그 화면의 가르침을 잠깐 띄운다 (간단 모드: 안 띄움)
+  return; const m = $('motto'), c = CONCEPT[name]; if (!m || !c || document.getElementById('intro')) return;
   m.innerHTML = `<b>${name}</b><i>${c[0]}</i>${c[1]}`; m.classList.toggle('ter', !!ter); m.classList.add('on');
   clearTimeout(showMotto.t); showMotto.t = setTimeout(() => m.classList.remove('on'), 2600);
 }
@@ -2501,13 +2519,13 @@ $('pages').addEventListener('pointerdown', e => { if (e.target.closest('button,i
 $('pages').addEventListener('pointerup', e => {
   const s = sw; sw = null; if (!s) return;
   const dx = e.clientX - s.x, dy = e.clientY - s.y;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - s.t < 700) { if (dx > 0 && curPage === 0 && window.openTerrain) window.openTerrain(); else goPage(curPage + (dx < 0 ? 1 : -1)); }   // 순서: 선찰지형 ← 후찰풍세 → 일시천금 → 반구제기
+  if (false && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - s.t < 700) { if (dx > 0 && curPage === 0 && window.openTerrain) window.openTerrain(); else goPage(curPage + (dx < 0 ? 1 : -1)); }   // 순서: 선찰지형 ← 후찰풍세 → 일시천금 → 반구제기
 }, true);
 
 
 // 인트로: 1.6초 뒤 사라짐, 누르면 바로
 (() => { const el = $('intro'); let done = false, guiding = false; const go = () => { if (done || guiding) return; done = true; el.classList.add('out'); setTimeout(() => { el.remove(); window.__introDone = true; window.dispatchEvent(new Event('introdone')); }, 450); };
-  const tm = setTimeout(go, 3600); el.addEventListener('pointerdown', e => { if (e.target.closest('#introGuide')) return; go(); });
+  const tm = setTimeout(go, 0); el.addEventListener('pointerdown', e => { if (e.target.closest('#introGuide')) return; go(); });
   // 📖 사용 방법: 인트로를 멈추고 화면별 설명서를 띄운다. 닫으면 앱 시작
   let gi = 0; const gShow = i => { gi = Math.max(0, Math.min(3, i)); document.querySelectorAll('#gTabs button').forEach(b => b.classList.toggle('on', +b.dataset.i === gi)); document.querySelectorAll('#gBody section').forEach(sc => sc.hidden = +sc.dataset.i !== gi); $('gBody').scrollTop = 0; $('gPrev').disabled = gi === 0; $('gNext').textContent = gi === 3 ? '시작하기 ✓' : '다음 ▶'; };
   window.openGuide = (i = 0) => { gShow(i); $('vGuide').hidden = false; };
@@ -2574,7 +2592,7 @@ window.afterIntro = (fn, ms) => { const run = () => setTimeout(fn, ms || 0); if 
   addEventListener('resize', place); if (window.visualViewport) visualViewport.addEventListener('resize', place);
   let chain = 0;   // 1: 개인 기준 창이 열려 있음 → 닫히면 날씨 안내, 2: 날씨가 들어가면 직접 안내
   const step1 = () => spot({ el: $('persBtn'), title: '자신의 기본표를 먼저 맞추세요',
-    body: '처음 오셨군요. 오른쪽 위 <b>⚙ 개인 기준</b>에서 <b>상하 기준</b>(바람 없을 때 겨냥하는 높이)과 <b>좌우</b>, 바람·기압 <b>간격</b>을 내 활에 맞춰 주세요.<br>그다음부터는 바람과 기압에 따라 표가 저절로 움직입니다.',
+    body: '처음 오셨군요. 오른쪽 위 <b>⚙ 개인 기준</b>에서 바람 없을 때 겨냥하는 <b>기본표</b>와 바람 <b>간격</b>을 내 활에 맞춰 주세요.<br>그다음 과녁에 <b>📌 내 표</b>를 놓고 쏜 자리를 아래 습사 칸에 기록하면, 화살로 바람을 읽어 <b>다음 발</b>을 알려 줍니다.',
     go: '⚙ 지금 맞추기', onLater: () => { seen = true; try { localStorage.setItem('gukgung1-tut', '1'); } catch (e) {} }, onGo: () => { window.persTutNext = true; chain = 1; $('persBtn').click(); } });
   const step2 = () => { if (ptab !== 'wind') setTab('wind'); spot({ els: ['nU', 'nD', 'nL', 'nR'].map($), title: '현장 바람은 버튼으로 직접',
     body: '화면 <b>상하좌우 바람 버튼</b>으로 지금 느끼는 바람을 맞추세요. 바람을 바꿔도 <b>내 표는 움직이지 않습니다</b>.<br>내 표는 아래 <b>🎯 내 표 설정</b> 탭에서 과녁에 직접 놓습니다.',
@@ -3412,7 +3430,11 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   $('terBtn').onclick = () => window.openTerrain();
   // 앱을 열면: 지금 활터에 그린 지형지물이 없으면 선찰지형을 먼저 띄우고 그릴지 묻는다 (그려 두면 다음부터는 바로 과녁 화면)
   // 첫 화면은 늘 선찰지형: 인트로 뒤에 미리 열어 두어, 인트로가 걷히면 바로 선찰지형이 보인다 (후찰풍세가 잠깐 보였다 넘어가지 않게)
-  setTimeout(() => { if ($('vPers').hidden && $('vStart').hidden && $('vDir').hidden && $('vTer').hidden) window.openTerrain(true); }, 0);
+  // 버전1 간단 모드: 선찰지형을 띄우지 않고 바로 바람 읽기 한 화면
+  try { const lb = (id, t) => { const e = document.querySelector(`label[for="${id}"]`); if (e) e.textContent = t; }; lb('kP', '누르는 1칸'); lb('kPL', '올리는 1칸'); } catch (e) {}
+  try { ['kR', 'rhoHint', 'wxModel', 'wxModelHint'].forEach(id => { const e = $(id); if (e) (e.closest('.sl') || e).style.display = 'none'; });
+    document.querySelectorAll('#vPers .pbt').forEach(e => { if (/날씨 모델/.test(e.textContent)) e.style.display = 'none'; if (/기압과 바람에/.test(e.textContent)) e.textContent = '바람에 밀리는 정도(간격)와 누르는·올리는 바람 한 칸의 크기를 조절합니다. 📈 간격 맞추기로 기록에서 자동으로 맞출 수 있습니다.'; }); } catch (e) {}
+  setTimeout(() => { try { const sl = $('pAimSlot'); sl.parentNode.insertBefore($('pAim'), sl); if (S.step !== 2) setStep(2); else { $('pAim').hidden = false; } renderSheet(); renderFix(); placeNudges(); draw(); } catch (e) { console.error(e); } }, 0);
   window.afterIntro(() => {
     if ($('vTer').hidden) return;
     window.showMotto && window.showMotto('선찰지형', true);
@@ -3529,29 +3551,20 @@ renderHits();
     const memoLines = memo ? wrap(meas, memo, W - PAD * 2 - 16) : ['(오늘 노트 없음)'];
     fitSheet(); const rows = S.sheet.filter(r => r.some(Boolean)), st = sheetStats(S.sheet);
     const panelH = 300, sheetH = 34 + Math.max(1, rows.length) * 52 + 10, memoH = 40 + memoLines.length * 22 + 12;
-    const H = 92 + 34 + panelH + 40 + sheetH + 20 + memoH + 40;
+    const H = 80 + panelH + 40 + sheetH + 50;   // 간단 모드: 과녁 한 장 + 시수표
     const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2);
     g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, W, H);
     // 머리
     g.fillStyle = '#c62828'; g.font = '900 26px sans-serif'; g.textBaseline = 'top'; g.fillText('습사기록', PAD, 16); const tW = g.measureText('습사기록').width;
     g.fillStyle = '#2b2620'; g.font = '800 17px sans-serif'; g.fillText(`${dt.getFullYear()}. ${dt.getMonth() + 1}. ${dt.getDate()} (${'일월화수목금토'[dt.getDay()]})`, PAD + tW + 16, 22);
-    const L = S.wx, wx = L ? `${L.range && !/^(이번 자리|기본 활터)$/.test(L.range) ? L.range + ' · ' : ''}${(L.time || '').slice(11, 16)} 날씨 · ${DIR16n(L.dir)}풍 ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''} · 활터 기준 ${S.w.x < 0 ? '맞바람' : '순바람'} ${fmt(Math.abs(S.w.x))} · ${S.w.z > 0 ? '좌' : '우'}측풍 ${fmt(Math.abs(S.w.z))} m/s` : '날씨 스캔 전 (직접 맞춘 바람)';
+    const pn0 = pTotN(), wx = `바람: ${Math.hypot(S.w.x, S.w.z) < 0.05 ? '없음' : `${windWords(S.w)} ${Math.hypot(S.w.x, S.w.z).toFixed(1)} m/s`}${pn0 ? ` · ${pn0 > 0 ? '누르는' : '올리는'} 바람 ${Math.abs(pn0)}칸` : ''} · 같은 표: 좌우 ${fixTz().toFixed(1)} · 앞뒤 ${fixTx().toFixed(1)} m/s`;
     g.font = '13px sans-serif'; g.fillStyle = '#6b6258'; wrap(g, wx, W - PAD * 2).slice(0, 2).forEach((l, i) => g.fillText(l, PAD, 52 + i * 17));
     // 두 그림: 선찰지형 바람 | 오늘의 표
     // 기압 상태 · 공기밀도 (그날 표에 반영된 값)
-    { const pe = excess(S.pressure), d = S.pressure - REF(), pst = pe > 0 ? ['고기압', '#c62828'] : pe < 0 ? ['저기압', '#1e5bb8'] : ['평기압', '#6f7f5f'];
-      const r = rhoPct(), rk = !S.rho ? null : r >= 1 ? ['높음', '#c62828'] : r <= -1 ? ['낮음', '#1e5bb8'] : ['보통', '#6f7f5f'];
-      const pills = [[`${pst[0]} ${Math.round(S.pressure)} hPa${S.pRef ? ` (주변보다 ${d >= 0 ? '+' : ''}${d.toFixed(1)})` : ''}`, pst[1]],
-        [rk ? `공기밀도 ${rk[0]} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rho ? ` (${S.rho.toFixed(3)} kg/m³)` : ''}` : '공기밀도 정보 없음', rk ? rk[1] : '#8a8178']];
-      if (S.tempC != null && S.wx) pills.push([`기온 ${S.tempC}°C`, '#8a6a3a']);
-      let x = PAD; g.font = '800 13px sans-serif'; g.textBaseline = 'middle';
-      pills.forEach(([t, col]) => { const tw = g.measureText(t).width + 18; if (x + tw > W - PAD) return; g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(x, 90, tw, 24, 12) : g.rect(x, 90, tw, 24); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x + 9, 102.5); x += tw + 6; });
-      g.textBaseline = 'top'; }
-    const pw = (W - PAD * 2 - 12) / 2, py = 92 + 34;
+    const pw = W - PAD * 2, py = 80;
     const box = (x, title) => { g.fillStyle = '#fff'; g.strokeStyle = '#ddd3c4'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(x, py, pw, panelH + 28, 10) : g.rect(x, py, pw, panelH + 28); g.fill(); g.stroke(); g.fillStyle = '#c62828'; g.font = '800 14px sans-serif'; g.fillText(title, x + 10, py + 8); };
-    box(PAD, '선찰지형 바람'); box(PAD + pw + 12, '후찰풍세 · 오늘의 표');
-    try { const ti = window.terrainImage && window.terrainImage(Math.round(pw - 12), panelH - 8); if (ti) g.drawImage(ti, PAD + 6, py + 30, pw - 12, panelH - 8); } catch (e) {}
-    try { const cvm = $('cv'); if (cvm && cvm.width) { const sc = Math.min((pw - 12) / cvm.width, (panelH - 8) / cvm.height), dw = cvm.width * sc, dh = cvm.height * sc; g.drawImage(cvm, PAD + pw + 12 + (pw - dw) / 2, py + 30 + (panelH - 8 - dh) / 2, dw, dh); } } catch (e) {}
+    box(PAD, '과녁 · 내 표 · 안내');
+    try { const cvm = $('cv'); if (cvm && cvm.width) { const sc = Math.min((pw - 12) / cvm.width, (panelH - 8) / cvm.height), dw = cvm.width * sc, dh = cvm.height * sc; g.drawImage(cvm, PAD + (pw - dw) / 2, py + 30 + (panelH - 8 - dh) / 2, dw, dh); } } catch (e) {}
     // 시수표
     let y = py + panelH + 40;
     g.fillStyle = '#2b2620'; g.font = '800 16px sans-serif'; g.fillText(`시수표  ${st.shots ? `${st.shots}시 ${st.hits}중` : '기록 없음'}`, PAD, y); y += 26;
@@ -3580,11 +3593,7 @@ renderHits();
       });
       g.fillStyle = hn === 5 ? '#c62828' : '#2b2620'; g.font = '800 15px sans-serif'; g.fillText(r.some(Boolean) ? String(hn) : '', W - PAD - 26, y + 16); y += 52;
     });
-    // 노트
-    y += 20; g.fillStyle = '#2b2620'; g.font = '800 16px sans-serif'; g.fillText('오늘 노트', PAD, y); y += 26;
-    g.fillStyle = '#fff'; g.strokeStyle = '#ddd3c4'; g.beginPath(); g.roundRect ? g.roundRect(PAD, y - 6, W - PAD * 2, memoLines.length * 22 + 18, 10) : g.rect(PAD, y - 6, W - PAD * 2, memoLines.length * 22 + 18); g.fill(); g.stroke();
-    g.fillStyle = '#2b2620'; g.font = '15px sans-serif'; memoLines.forEach((l, i) => g.fillText(l, PAD + 10, y + 4 + i * 22));
-    g.fillStyle = '#a0968a'; g.font = '700 12px sans-serif'; g.textAlign = 'right'; g.fillText('오늘의바람 · 선찰지형 · 후찰풍세 · 일시천금 · 반구제기', W - PAD, H - 24);
+    g.fillStyle = '#a0968a'; g.font = '700 12px sans-serif'; g.textAlign = 'right'; g.fillText('바람 읽기', W - PAD, H - 24);
     return c;
   }
   let expBlob = null, expName = '';
