@@ -586,6 +586,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <h2>내 기록으로 간격·안내선 맞추기</h2>
     <div id="fixLBody" style="font-size:14px;line-height:1.6"></div>
     <div class="row" id="fixLBtns" style="margin-top:12px"><button class="btn red grow" id="fixLAll" type="button">모두 적용</button><button class="btn grow" id="fixLGap" type="button">안내선만</button></div>
+    <button class="btn" id="fixLUndo" type="button" style="width:100%;margin-top:8px" hidden>↩ 지난번 간격 맞추기 되돌리기</button>
     <button class="btn" id="fixLClose" type="button" style="width:100%;margin-top:8px">닫기</button>
   </div>
 </div>
@@ -816,7 +817,8 @@ const fixT = () => P.fixT ?? 3;
 const fixTz = () => P.fixTz ?? fixT(), fixTx = () => P.fixTx ?? fixT();
 const exW = (v, T) => Math.sign(v) * Math.max(0, Math.abs(v) - T);
 // 안내선 기준 자리: 내 표와 상관없이 고정 (⚙ 기본표, 내 기록 '모두 적용'으로만 바뀜) + 기압·공기밀도·누르는/올리는 바람
-const gdA = () => ({ z: (P.baseZ || 0) + (P.gdOz || 0), y: P.baseY + (P.gdOy || 0) });   // 기본표 + 내 기록 버릇 보정
+// 안내선 기준 자리: 기록으로 맞춘 자리(홍심에 맞히려면 겨눌 곳 = 홍심 − 버릇)가 있으면 그것, 없으면 ⚙ 기본표. ⚙ 기본표를 바꾸면 기본표로 돌아간다
+const gdA = () => { const L = P.gdL; if (L && L.bz === (P.baseZ || 0) && L.by === P.baseY) return { z: L.z, y: L.y }; return { z: P.baseZ || 0, y: P.baseY }; };
 const fixC = () => { const m = gdA(); return { z: m.z, y: m.y + pShift() + dShift() + pwShift() }; };
 const fkw = () => P.fixKw ?? P.kw, fkx = () => P.fixKx ?? P.kx;
 const fixK = w => { const sp = Math.hypot(w.x, w.z); return sp <= fixT() ? 0 : (sp - fixT()) / sp; };
@@ -1464,6 +1466,7 @@ function fixFit(D){
 let fixRes = null;
 $('sjFit').onclick = () => $('fixLearn').onclick();
 $('fixLearn').onclick = () => {
+  $('fixLUndo').hidden = !P.fixPrev;
   const D = fixData(), body = $('fixLBody'); $('vFixL').hidden = false;
   const strong = D.filter(d => d.sp >= 2).length, top = D.length ? Math.max(...D.map(d => d.sp)) : 0;
   if (D.length < 10 || top < 2) { fixRes = null; $('fixLBtns').hidden = true;
@@ -1476,16 +1479,22 @@ $('fixLearn').onclick = () => {
     <li><b>좌우 바람 ${r.Tz.toFixed(1)} m/s · 앞뒤 바람 ${r.Tx.toFixed(1)} m/s까지</b>는 화살이 거의 같은 곳에 갑니다${spread != null ? ` (흩어짐 약 ±${spread} cm)` : ''}.</li>
     <li>그보다 세면 1 m/s 넘을 때마다 <b>좌우 바람에 ${Math.abs(cmz)} cm · 앞뒤 바람에 ${Math.abs(cmx)} cm</b>씩 밀립니다.</li>
     <li>평소 겨눈 자리보다 <b>${cm(r.cy) >= 0 ? '위' : '아래'} ${Math.abs(cm(r.cy))} cm, ${cm(r.cz) >= 0 ? '오른쪽' : '왼쪽'} ${Math.abs(cm(r.cz))} cm</b>에 맞습니다.</li></ul>
+    ${(() => { const t = fixTarget(r), g0 = gdA(), dz = cm(t.z - g0.z), dy = cm(t.y - g0.y); return `<div style="background:#fff6e6;border-radius:9px;padding:6px 8px;margin:4px 0 8px;font-size:13px">${(() => { const mv = [dy && `${dy > 0 ? '위로' : '아래로'} ${Math.abs(dy)} cm`, dz && `${dz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(dz)} cm`].filter(Boolean).join(', '); return mv ? `모두 적용하면 안내선 기준 자리가 지금보다 <b>${mv}</b> 옮겨집니다 (평소 맞는 버릇을 반대로 잡아 주는 만큼).` : '모두 적용해도 안내선 기준 자리는 <b>그대로</b>입니다.'; })()}${Math.abs(dz) > 30 || Math.abs(dy) > 30 ? ' <b style="color:#b5532a">많이 옮겨지니 기록이 맞는지 먼저 확인해 보세요.</b>' : ''}</div>`; })()}
     <b>모두 적용</b>: '같은 표' 바람 세기(좌우·앞뒤)와 1 m/s당 간격(⚙ 좌우·앞뒤 간격)을 위 값으로 바꾸고, 안내선 기준 자리도 버릇만큼 반대로 옮깁니다.<br><b>안내선만</b>: 기준 자리는 그대로 두고 '같은 표' 세기와 간격만 바꿉니다.<br><span class="hint">내 표는 어느 쪽이든 그대로입니다.</span>
     ${ok ? '' : '<br><span class="hint" style="color:#b5532a">아직 기록이 적거나 센 바람 기록이 적어 참고용입니다. 쌓일수록 정확해집니다.</span>'}`;
 };
+const fixTarget = r => ({ z: Math.round(clamp(-r.cz, -1.5, 1.5) * 100) / 100, y: Math.round(clamp(CY - r.cy, -3, 8) * 100) / 100 });   // 홍심에 맞히려면 겨눌 자리
 const fixApply = all => { const r = fixRes; if (!r) return;
+  P.fixPrev = { fixTz: P.fixTz, fixTx: P.fixTx, kw: P.kw, kx: P.kx, gdL: P.gdL || null, fixFit: P.fixFit || null };
   P.fixTz = r.Tz; P.fixTx = r.Tx; if (r.sz > 0.5) P.kw = Math.round(clamp(r.kz, 0.05, 0.5) * 100) / 100; if (r.sy > 0.5) P.kx = Math.round(clamp(r.kx, 0.05, 0.5) * 100) / 100; delete P.fixKw; delete P.fixKx;   // ⚙ 좌우·앞뒤 간격에 그대로 넣는다
   P.fixFit = { cz: r.cz, cy: r.cy, n: fixData().length, at: Date.now() };
-  if (all) { P.gdOz = Math.round(((P.gdOz || 0) - r.cz) * 100) / 100; P.gdOy = Math.round(((P.gdOy || 0) - r.cy) * 100) / 100; }
+  if (all) { const t = fixTarget(r); P.gdL = { z: t.z, y: t.y, bz: P.baseZ || 0, by: P.baseY }; }   // 몇 번을 눌러도 같은 자리 (쌓이지 않음)
+  delete P.gdOz; delete P.gdOy;
   saveP(); guide = true; try { localStorage.setItem('gukgung1-guide', '1'); } catch (e) {} $('guideBtn').style.opacity = 1;
   $('vFixL').hidden = true; try { renderPers(); } catch (e) {} renderFix(); syncSliders(); renderWxCard(); draw(); try { renderSheet(); } catch (e) {}
   toast(`내 기록 안내선: 좌우 ${r.Tz.toFixed(1)} · 앞뒤 ${r.Tx.toFixed(1)} m/s까지 같은 표${all ? ' · 안내선 기준 자리도 고쳤습니다' : ''}`); };
+$('fixLUndo').onclick = () => { const v = P.fixPrev; if (!v) return; ['fixTz', 'fixTx', 'kw', 'kx', 'gdL', 'fixFit'].forEach(k => { if (v[k] == null) delete P[k]; else P[k] = v[k]; }); delete P.fixPrev; delete P.gdOz; delete P.gdOy;
+  saveP(); $('vFixL').hidden = true; try { renderPers(); } catch (e) {} renderFix(); syncSliders(); renderWxCard(); draw(); try { renderSheet(); } catch (e) {} toast('지난번 간격 맞추기 전으로 되돌렸습니다'); };
 $('fixLAll').onclick = () => fixApply(true); $('fixLGap').onclick = () => fixApply(false); $('fixLClose').onclick = () => { $('vFixL').hidden = true; };
 let pickOn = false, pickDrag = false;
 function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on); $('pinTab').classList.toggle('on', on); $('pinTab').querySelector('b').innerHTML = on ? '놓는 중<br>끝내기' : '내 표<br>놓기'; if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 오른쪽 위 📌 탭(끝내기)을 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
