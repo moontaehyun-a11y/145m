@@ -2228,8 +2228,8 @@ function arrowRead(){
   if (lw && !auto) { ez += kz * (exW(w0.z, Tz) - exW(lw.z, Tz)); ey += kx * (exW(w0.x, Tx) - exW(lw.x, Tx)); }   // 그 뒤로 바람을 직접 바꿔 넣었으면 그 차이도
   const same = k => n >= 2 && Math.sign(last[k]) === Math.sign(R[n - 2][k]) && Math.abs(last[k]) > 0.05 && Math.abs(R[n - 2][k]) > 0.05;
   const fz = same('rz') ? 0.7 : 0.5, fy = same('ry') ? 0.7 : 0.5;
-  // 방금 화살이 과녁에 맞고 가운데(검은 네모 안) 근처면 표를 옮기지 않는다. 옮길 양이 10 cm 안쪽이어도 그대로
-  const Lc = last.c, keep = Lc.hit && Math.abs(Lc.z) <= FACE.boxHalf && Lc.y >= FACE.boxBot && Lc.y <= FACE.boxTop;
+  // 방금 화살이 홍심 근처(홍심 둘레 한 뼘 안)면 표를 옮기지 않는다. 과녁 테두리 쪽에 맞으면 맞았어도 가운데로 오게 고친다. 옮길 양이 10 cm 안쪽이면 그대로
+  const Lc = last.c, keep = Lc.hit && Math.abs(Lc.z) <= FACE.r + 0.1 && Math.abs(Lc.y - CY) <= FACE.r + 0.15;
   let mz = keep ? 0 : -fz * ez, my = keep ? 0 : -fy * ey; if (Math.abs(mz) < 0.1) mz = 0; if (Math.abs(my) < 0.1) my = 0;
   const nx = { z: Math.round(clamp(a0.z + mz, -3, 3) * 100) / 100, y: Math.round(clamp(a0.y + my, -3, 8) * 100) / 100 };
   const confZ = n >= 3 && Math.abs(rz) > 0.06 ? '높음' : n >= 2 ? '보통' : '낮음', confY = (wx != null && n >= 2) || n >= 4 ? '보통' : '낮음';
@@ -2277,7 +2277,7 @@ function renderNext(){
   if (!R) { el.hidden = true; return; }
   const a0 = myAim(), mv = [cmS(R.nx.z - a0.z, '오른쪽', '왼쪽'), cmS(R.nx.y - a0.y, '위', '아래')].filter(Boolean).join(' · ');
   const w = { x: R.wx != null ? R.wx : 0, z: R.wz }, pn = R.pressN;
-  el.innerHTML = `<div class="nxline"><b class="nxh">🎯 다음 발</b><span class="nxmv">${mv ? `📌 ${mv}` : `<span style="color:#0b6b3d">✔ 내 표 그대로</span>${R.keep ? '<small style="display:block;font-size:11px;color:var(--ink2);font-weight:600">방금 화살이 과녁 가운데 근처</small>' : '<small style="display:block;font-size:11px;color:var(--ink2);font-weight:600">옮길 양이 10 cm 안쪽</small>'}`}</span><span class="nxwi">${windMini(w)}${pn ? `<b style="color:${pn > 0 ? '#e08a00' : '#2f6aa8'}">${pn > 0 ? '⬇' : '⬆'}${Math.abs(pn)}칸</b>` : ''}</span><button class="x" id="nxClose" type="button" aria-label="닫기">×</button></div>
+  el.innerHTML = `<div class="nxline"><b class="nxh">🎯 다음 발</b><span class="nxmv">${mv ? `📌 ${mv}` : `<span style="color:#0b6b3d">✔ 내 표 그대로</span>${R.keep ? '<small style="display:block;font-size:11px;color:var(--ink2);font-weight:600">방금 화살이 홍심 근처</small>' : '<small style="display:block;font-size:11px;color:var(--ink2);font-weight:600">옮길 양이 10 cm 안쪽</small>'}`}</span><span class="nxwi">${windMini(w)}${pn ? `<b style="color:${pn > 0 ? '#e08a00' : '#2f6aa8'}">${pn > 0 ? '⬇' : '⬆'}${Math.abs(pn)}칸</b>` : ''}</span><button class="x" id="nxClose" type="button" aria-label="닫기">×</button></div>
     ${nxOpen ? `<div class="nxbox" style="margin-top:6px">${nextSVG(R)}<div class="nxside">${windBig(R)}<div class="sm">🏹 화살로 읽은 바람 · ${R.n}발</div></div></div><div style="margin-top:8px;padding-top:6px;border-top:1px dashed #e7d9bf">${readHTML(R)}<br><span class="sm">${R.fz === 0.7 || R.fy === 0.7 ? '같은 쪽으로 몰려 70%' : '한 발이라 절반만'} 고친 자리입니다.</span></div>` : ''}
     <div class="row" style="margin-top:6px">${mv ? '<button class="btn red grow" id="nxMove" type="button">📌 옮기기</button>' : ''}<button class="btn grow" id="nxWind" type="button">${autoWind() ? '🌬 자동 ✓' : '🌬 바람 넣기'}</button><button class="btn" id="nxMore" type="button">${nxOpen ? '접기' : '그림·자세히'}</button></div>`;
   el.hidden = false; S.nextSug = mv ? R.nx : null;
