@@ -142,7 +142,8 @@ html,body,main,.stage,#cv,header,.panel,.nudge{-webkit-user-select:none;user-sel
 button,.btn,.ic,.nudge,input[type=range],label{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 input[type=range]{touch-action:pan-y}
 .stage,.pages,#pg1{touch-action:pan-y}
-.nudge{touch-action:none}   /* 길게 누르기(연속 이동) 도중 화면이 끌려가 끊기지 않게 */
+.nudge{touch-action:none}
+.pintab{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;min-height:62px;padding:4px 2px;border:2px solid #c2362b;border-radius:14px;font:inherit;font-size:12.5px;line-height:1.2;color:#a02a20;cursor:pointer}.pintab .pi{font-size:20px;line-height:1.1}.pintab.on{background:#c2362b;color:#fff;box-shadow:0 0 0 4px rgba(194,54,43,.25)}   /* 길게 누르기(연속 이동) 도중 화면이 끌려가 끊기지 않게 */
 .veil,.sheet,#tut{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .pages{position:absolute;inset:0;display:flex;width:300%;transition:transform .28s ease}
@@ -426,7 +427,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       </ul>
       <h4>🎯 내 표 설정 탭</h4>
       <ul>
-        <li><b>📌 내 표 놓기</b>를 누르고 과녁에서 평소 보는 자리를 누르거나 끕니다. 이 자리가 <b>내 표</b>이고, 바람을 바꿔도 그대로입니다. 일시천금에도 이 자리가 기록됩니다.</li>
+        <li>과녁 화면 오른쪽의 <b>📌 내 표 놓기</b> 탭을 누르고 과녁에서 평소 보는 자리를 누르거나 끕니다. 이 자리가 <b>내 표</b>이고, 바람을 바꿔도 그대로입니다. 일시천금에도 이 자리가 기록됩니다.</li>
         <li><b>↔ 좌우 바람 · ↕ 앞뒤 바람</b>을 따로 정합니다 (− + 로 0.5 m/s씩). 그 방향 바람이 이 세기까지는 내 표 그대로, 그보다 세면 넘친 만큼만 <b>안내</b>합니다. 옆바람엔 강하고 맞바람엔 약한 사람처럼 두 방향 영향이 다를 때 씁니다.</li>
         <li>과녁의 <b style="color:#e08a00">주황 ◎ 안내</b> = 지금 바람·기압·공기밀도라면 옮겨 볼 만한 자리입니다. 옮길지는 직접 정하고, 옮기려면 📌 내 표 놓기로 다시 놓습니다.</li>
         <li><b>〰 안내선</b>: ⚙ 기본표 자리에 <b>고정</b>되어 있어 📌 내 표를 옮겨도 따라 움직이지 않습니다. 가운데 초록 원 = 안 옮겨도 되는 구간, 바깥 고리 숫자 = 그 바람(m/s)일 때 안내 자리, 주황 점선 = 지금 바람이면 안내 자리가 가는 길.</li>
@@ -503,6 +504,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <button class="nudge glass pn" id="pDn" hidden>⬇<b>누르는<br>바람</b><small id="pDnv"></small></button>
     <button class="nudge glass pn" id="pUp" hidden>⬆<b>올리는<br>바람</b><small id="pUpv"></small></button>
     <div class="windsign" id="windSign" hidden></div>
+    <button class="pintab glass" id="pinTab" type="button" hidden><span class="pi">📌</span><b>내 표<br>놓기</b></button>
     <div class="glass hitask" id="hitAsk" hidden></div>
     <!-- ② 표잡기: 반투명 슬라이더 -->
     <div class="glass panel" id="pAim" hidden>
@@ -1196,6 +1198,8 @@ function nudge(k, d){
 function placeNudges(){
   const show = S.step === 2 && $('vPers').hidden && !basePick && ptab === 'wind';
   ['nU', 'nD', 'nL', 'nR', 'pDn', 'pUp'].forEach(id => $(id).hidden = !show);
+  const pin = S.step === 2 && $('vPers').hidden && !basePick && ptab === 'aim'; $('pinTab').hidden = !pin;   // 내 표 설정: 과녁 화면 오른쪽에 📌 내 표 놓기
+  if (pin && view) { const st = cv.getBoundingClientRect(), panTop = $('pAim').getBoundingClientRect().top - st.top - 8; $('pinTab').style.cssText = `right:10px;top:${Math.max(8, 8 + (panTop - 8) / 2 - 31)}px`; }
   if (!show || !view) return;
   // 실제 화면에서 위 카드·아래 판의 자리를 재서, 버튼이 슬라이더 판이나 날씨 카드를 덮지 않게 그 사이에만 둔다
   const st = cv.getBoundingClientRect(), w = st.width;
@@ -1389,7 +1393,7 @@ function briefing(){
   }
   if (isFix()) { const sp = Math.hypot(ew.x, ew.z), T = fixT(), f = fixC(), a2 = aim(), mz = cm(a2.z - f.z), my = cm(a2.y - f.y);
     const g2 = sugg(), m2 = myAim(), gy = cm(g2.y - m2.y), gz = cm(g2.z - m2.z), mvs = [gy && `${gy > 0 ? '위로' : '아래로'} ${Math.abs(gy)} cm`, gz && `${gz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(gz)} cm`].filter(Boolean).join(', ');
-    out.push(!mvs ? `좌우 ${fixTz().toFixed(1)} · 앞뒤 ${fixTx().toFixed(1)} m/s 안쪽 바람이라 <b>내 표 그대로</b> 겨냥하면 됩니다.` : `<b>안내</b>: ${Math.abs(ew.z) > fixTz() || Math.abs(ew.x) > fixTx() ? `${[Math.abs(ew.z) > fixTz() && `좌우 바람이 ${fixTz().toFixed(1)} m/s를 ${(Math.abs(ew.z) - fixTz()).toFixed(1)}`, Math.abs(ew.x) > fixTx() && `앞뒤 바람이 ${fixTx().toFixed(1)} m/s를 ${(Math.abs(ew.x) - fixTx()).toFixed(1)}`].filter(Boolean).join(', ')} m/s 넘었습니다. ` : Math.abs(cm(pShift() + dShift() + pwShift())) >= 1 ? '기압·공기밀도·누르는/올리는 바람 몫이 있습니다. ' : ''}안내 자리는 내 표에서 <b>${mvs}</b>에 있습니다. 옮길지는 직접 정하고, 옮기려면 <b>📌 내 표 놓기</b>로 다시 놓으세요.`);
+    out.push(!mvs ? `좌우 ${fixTz().toFixed(1)} · 앞뒤 ${fixTx().toFixed(1)} m/s 안쪽 바람이라 <b>내 표 그대로</b> 겨냥하면 됩니다.` : `<b>안내</b>: ${Math.abs(ew.z) > fixTz() || Math.abs(ew.x) > fixTx() ? `${[Math.abs(ew.z) > fixTz() && `좌우 바람이 ${fixTz().toFixed(1)} m/s를 ${(Math.abs(ew.z) - fixTz()).toFixed(1)}`, Math.abs(ew.x) > fixTx() && `앞뒤 바람이 ${fixTx().toFixed(1)} m/s를 ${(Math.abs(ew.x) - fixTx()).toFixed(1)}`].filter(Boolean).join(', ')} m/s 넘었습니다. ` : Math.abs(cm(pShift() + dShift() + pwShift())) >= 1 ? '기압·공기밀도·누르는/올리는 바람 몫이 있습니다. ' : ''}안내 자리는 내 표에서 <b>${mvs}</b>에 있습니다. 옮길지는 직접 정하고, 옮기려면 과녁 오른쪽 <b>📌 내 표 놓기</b>로 다시 놓으세요.`);
     return out.join(' '); }
   const a = aim(), ry = a.y - P.baseY, rz = a.z - (P.baseZ || 0), dy = Math.sign(ry) * cm(Math.abs(ry)), dz = Math.sign(rz) * cm(Math.abs(rz)), Y = Math.abs(dy) >= 1, Z = Math.abs(dz) >= 1;
   const side = `${dz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(dz)} cm`;
@@ -1424,7 +1428,7 @@ function hitWords(m){
 function renderFix(){
   const aimT = ptab === 'aim'; $('aimMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'aim') === aimT));
   $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = !aimT;
-  ['pickBtn', 'guideBtn'].forEach(id => $(id).hidden = !aimT); ['wxClear', 'rhoBtn'].forEach(id => $(id).hidden = aimT);
+  $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; ['wxClear', 'rhoBtn'].forEach(id => $(id).hidden = aimT);
   $('pickBtn').innerHTML = '<span class="bi">📌</span>내 표 놓기'; $('pickBtn').title = '과녁에서 내 표 자리를 손가락으로 놓기';
   const w = effW(), sp = Math.hypot(w.x, w.z), T = fixT(), pn = pTotN();
   $('wSum').innerHTML = `${sp < 0.05 ? '바람 없음' : `${windWords(S.w)} · ${sp.toFixed(1)} m/s`}<small>${pn ? `${pn > 0 ? '⬇ 누르는' : '⬆ 올리는'} 바람 ${Math.abs(pn)}칸 · ` : ''}공기밀도 ${S.rho ? `${rhoPct() >= 0 ? '+' : ''}${rhoPct().toFixed(1)}%` : '반영 안 함'}</small>`;
@@ -1483,8 +1487,8 @@ const fixApply = all => { const r = fixRes; if (!r) return;
   toast(`내 기록 안내선: 좌우 ${r.Tz.toFixed(1)} · 앞뒤 ${r.Tx.toFixed(1)} m/s까지 같은 표${all ? ' · 안내선 기준 자리도 고쳤습니다' : ''}`); };
 $('fixLAll').onclick = () => fixApply(true); $('fixLGap').onclick = () => fixApply(false); $('fixLClose').onclick = () => { $('vFixL').hidden = true; };
 let pickOn = false, pickDrag = false;
-function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on); if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 📌 내 표 놓기를 다시 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
-$('pickBtn').onclick = () => setPick(!pickOn);
+function setPick(on){ pickOn = on; $('pickBtn').classList.toggle('on', on); $('pinTab').classList.toggle('on', on); $('pinTab').querySelector('b').innerHTML = on ? '놓는 중<br>끝내기' : '내 표<br>놓기'; if (on) toast(isFix() ? '과녁에서 내 표 자리를 누르거나 끌어 놓으세요. 다 되면 오른쪽 📌 탭(끝내기)을 누르세요' : '표를 놓을 자리를 누르거나 끌어 보세요. 다 되면 ☝ 직접을 다시 누르세요'); }
+$('pickBtn').onclick = () => setPick(!pickOn); $('pinTab').onclick = () => setPick(!pickOn);
 function placeAim(e){
   const r = cv.getBoundingClientRect(), q = view.inv(e.clientX - r.left, e.clientY - r.top), c = center0();
   if (isFix()) {   // 내 표 고정: 손가락 자리가 지금 표가 되도록 내 표를 옮긴다 (바람은 그대로)
