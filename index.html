@@ -869,7 +869,7 @@ const fixK = w => { const sp = Math.hypot(w.x, w.z); return sp <= fixT() ? 0 : (
 // 안내 자리: 지금 바람·기압·공기밀도라면 내 표를 어디로 옮기면 좋은지 (표를 옮기지는 않는다)
 const sugg = () => { const w = effW(), f = fixC(); return { z: f.z - fkw() * exW(w.z, fixTz()), y: f.y + pShift() + pwShift() - fkx() * exW(w.x, fixTx()) }; };
 // 바람 추천 자리: 습사 전, 내가 넣은 바람으로 기본표에서 계산한 조준점. 화살 기록으로 '다음 발'이 생기면 그쪽을 따르고 이건 숨긴다
-const windSug = () => { if (S.nextSug) return null; const w = effW(), a = myAim(), g = sugg(); if (Math.hypot(w.x, w.z) < 0.05 && !pTotN()) return null; return Math.hypot(g.z - a.z, g.y - a.y) > 0.03 ? g : null; };
+const windSug = () => { if (S.nextSug || !S.wManual) return null; /* 바람을 직접 눌러 맞췄을 때만 */ const w = effW(), a = myAim(), g = sugg(); if (Math.hypot(w.x, w.z) < 0.05 && !pTotN()) return null; return Math.hypot(g.z - a.z, g.y - a.y) > 0.03 ? g : null; };
 const aim = () => { const w = effW();
   if (isFix()) return myAim();
   const c = center0(); return { z: c.z - P.kw * w.z, y: c.y - P.kx * w.x }; };   // 바람이 불어오는 쪽으로   // 바람이 불어오는 쪽으로
@@ -1266,7 +1266,7 @@ function showWindSign(label, v){
   clearTimeout(signT); signT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 200); }, SIGN_MS);
 }
 const WMAX = 15;   // 바람 세기 한도 (m/s)
-function nudge(k, d){
+function nudge(k, d){ S.wManual = Date.now(); /* 바람을 직접 눌러 맞춤 → 바람 추천 보임 */
   const w = { ...S.w }; w[k] = +clamp(w[k] + d * NUDGE, -WMAX, WMAX).toFixed(1); if (Math.abs(w[k]) < 0.05) w[k] = 0;
   S.w = w; saveS(); syncSliders(); renderWxCard(); draw();
   const v = Math.abs(w[k]);
@@ -1332,7 +1332,7 @@ function showPressureSign(p){
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
   clearTimeout(signT); signT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 200); }, SIGN_MS);
 }
-function pNudge(up){   // 기압계(S.pressure)는 그대로 두고, 손으로 느낀 누르는/올리는 바람만 한 칸씩
+function pNudge(up){ S.wManual = Date.now();   // 기압계(S.pressure)는 그대로 두고, 손으로 느낀 누르는/올리는 바람만 한 칸씩
   S.pw = clamp((S.pw || 0) + (up ? 1 : -1), -10, 10); saveS(); syncSliders(); renderWxCard(); draw();
   const n = pTotN(), el = $('windSign'), tot = cm(pShift() + dShift() + pwShift()), sg = v => `${v > 0 ? '+' : ''}${v}`;
   const ex = excess(S.pressure), de = Math.round(dEqN() * 10) / 10, my = S.pw || 0;
@@ -2394,7 +2394,7 @@ function renderNext(){
 const autoWind = () => P.autoWind !== false;
 function applyRead(R, quiet){
   S.w = { x: +(R.wx != null ? clamp(R.wx, -WMAX, WMAX) : (S.wAuto ? 0 : S.w.x)).toFixed(1), z: +clamp(R.wz, -WMAX, WMAX).toFixed(1) };
-  S.pw = R.pressN - Math.round(pAutoN()); S.wEst = Date.now(); S.wAuto = { ...S.w }; saveS(); syncSliders(); renderWxCard(); renderFix(); renderNext(); try { renderFlag(); } catch (e) {} draw();
+  S.pw = R.pressN - Math.round(pAutoN()); S.wEst = Date.now(); S.wAuto = { ...S.w }; S.wManual = 0; saveS(); syncSliders(); renderWxCard(); renderFix(); renderNext(); try { renderFlag(); } catch (e) {} draw();
   if (!quiet) toast(`읽은 바람을 넣었습니다: ${windWords(S.w)}${R.pressN ? ` · ${R.pressN > 0 ? '누르는' : '올리는'} 바람 ${Math.abs(R.pressN)}칸` : ''} (내 표는 그대로)`);
 }
 let wReadOpen = false;
