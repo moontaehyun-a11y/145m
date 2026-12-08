@@ -379,6 +379,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 #pinMag .pmInfo{color:#fff;font-size:14px;font-weight:800;min-height:20px}
 #pinMag .pmPad{display:flex;gap:8px;align-items:center;color:#ddd;font-size:12px}#pinMag .pmPad .pmStep{width:auto;padding:0 10px;font-size:13px;background:#fff6e6}#pinMag .pmPad button{width:46px;height:40px;border-radius:10px;border:0;background:#fff;font-size:17px;font-weight:900;cursor:pointer}
 #pinMag .pmBtns{display:flex;gap:8px;width:min(92vw,420px)}#pinMag .pmBtns .btn{flex:1}
+.dotleg{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:3;background:rgba(255,255,255,.88);border-radius:9px;padding:3px 8px;font-size:10.5px;line-height:1.5;box-shadow:0 1px 5px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap}.dotleg div{display:flex;align-items:center;gap:3px}.dotleg i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;margin-left:3px}
 .sjtipd{margin:6px 0}.sjtipd summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink2)}
 </style>
 </head>
@@ -523,6 +524,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
   <div class="stage"><div class="pages" id="pages"><div class="page" id="pg1">
     <canvas id="cv"></canvas>
     <div class="wbadge" id="wBadge"></div>
+    <div class="dotleg" id="dotLeg" hidden><div><i style="background:none;border:2px solid #0b8a4e"></i>원 = 겨눈 곳 <i style="background:#555;margin-left:6px"></i>점 = 화살이 간 곳</div><div>점 색 = 그때 바람 <i style="background:#6f8f6a"></i>약 <i style="background:#2864dc"></i>1.5 <i style="background:#e08a00"></i>3 <i style="background:#c62828"></i>5 m/s~</div></div>
 
     <!-- ② 과녁 상하좌우 바람 버튼: 누를 때마다 0.2 m/s, 누르고 있으면 계속 -->
     <button class="nudge glass" id="nU" data-k="x" data-d="-1" hidden>▼<b>맞바람</b><small id="nUv"></small></button>
@@ -968,7 +970,7 @@ function draw(){
     label(g, '맞아야 할 자리', X(ex.z) + 16, Y(ex.y) + 18, '#1f5fbf');
     S.shots.forEach((p, i) => { g.fillStyle = '#123d8a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(p.z), Y(p.y), 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, X(p.z), Y(p.y) + 0.5); });
   } else if (basePick) { mark(g, X(P.baseZ || 0), Y(P.baseY), '#1f5fbf', '기준표 (바람 없을 때)'); }
-  else { drawPungi(g, X, Y, s); drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '내 표');
+  else { try { updDotLeg(); } catch (e) {} drawPungi(g, X, Y, s); drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '내 표');
     if (S.nextSug && Math.hypot(S.nextSug.z - a.z, S.nextSug.y - a.y) > 0.03) { const nx = X(S.nextSug.z), ny = Y(S.nextSug.y); g.save(); g.setLineDash([3, 3]); g.lineWidth = 2.2; g.strokeStyle = '#2864dc';
       g.beginPath(); g.arc(nx, ny, 11, 0, Math.PI * 2); g.moveTo(nx - 16, ny); g.lineTo(nx + 16, ny); g.moveTo(nx, ny - 16); g.lineTo(nx, ny + 16); g.stroke(); g.setLineDash([]);
       g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText('다음 발', nx, ny - 20); g.fillStyle = '#1d4fb0'; g.fillText('다음 발', nx, ny - 20); g.restore(); }
@@ -976,6 +978,7 @@ function draw(){
   placeNudges();
 }
 // 내 표 고정용 안내선: 내 표 둘레에 '고정 구간'을 두고, 그 밖 고리마다 (기준 + n) m/s일 때 표가 갈 자리
+function updDotLeg(){ const el = $('dotLeg'); if (el) el.hidden = !(guide && showDots && P.fixFit && S.step === 2); }
 function drawFixGuide(g, X, Y, s){
   const f = fixC(), cx = X(f.z), cy = Y(f.y), kz = fkw() * s, kx = fkx() * s, Tz = fixTz(), Tx = fixTx(), w = effW(), sp = Math.hypot(w.x, w.z);
   const N = clamp(Math.ceil(Math.max(0, Math.abs(w.z) - Tz, Math.abs(w.x) - Tx)) + 3, 4, 12);
