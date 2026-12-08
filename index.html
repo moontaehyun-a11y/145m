@@ -995,17 +995,31 @@ function drawFixGuide(g, X, Y, s){
   for (let n = st; n <= N; n += st) { lab(nf(Tz + n), cx + n * kz, cy - 7); lab(nf(Tx + n), cx + 9, cy - n * kx); }
   g.restore();
 }
-// 과녁 옆 풍기: 지금 바람 쪽으로 날린다 (좌우 바람은 옆으로, 맞바람·뒷바람은 짧게 보임)
+// 과녁 옆 풍기 (네모 깃발): 옆바람 = 옆으로, 누르는 바람 = 아래로 비스듬히(올리는 바람은 위로), 뒷바람 = 멀어지며 끝이 작아지고 맞바람 = 다가오며 끝이 커진다
 function drawPungi(g, X, Y, s){
-  const w = effW(), sp = Math.hypot(w.x, w.z), px = X(-TW / 2 - 0.55), base = Y(0), top = Y(TH + 0.9), fh = Math.max(10, 0.38 * s);
-  g.save(); g.strokeStyle = '#5a5148'; g.lineWidth = Math.max(2, 0.04 * s); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, base); g.lineTo(px, top); g.stroke();
-  g.fillStyle = '#5a5148'; g.beginPath(); g.arc(px, top, Math.max(2.5, 0.05 * s), 0, Math.PI * 2); g.fill();
-  const t = performance.now() / 1000, col = sp < 0.1 ? '#9a9184' : windCol(sp);
-  if (sp < 0.3) { g.fillStyle = col; g.beginPath(); g.moveTo(px, top + 2); g.lineTo(px + fh * 0.35, top + fh * 1.3); g.lineTo(px, top + fh * 1.1); g.closePath(); g.fill(); }
-  else { const L = (0.45 + 0.75 * Math.min(sp / 6, 1)) * s, side = w.z / sp, hx = (Math.abs(side) < 0.25 ? 0.25 * (side < 0 ? -1 : 1) : side) * L,
-      droop = fh * 0.9 * (1 - Math.min(sp / 5, 1)), wav = Math.sin(t * 6) * fh * 0.12 * Math.min(sp / 3, 1);
-    g.fillStyle = col; g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(px, top + 2);
-    g.quadraticCurveTo(px + hx * 0.5, top + 2 + wav + droop * 0.4, px + hx, top + fh * 0.5 + droop); g.quadraticCurveTo(px + hx * 0.5, top + fh - wav + droop * 0.5, px, top + fh); g.closePath(); g.fill(); g.stroke(); }
+  const w = effW(), sp = Math.hypot(w.x, w.z), px = X(-TW / 2 - 0.55), base = Y(0), top = Y(TH + 0.9), fh = Math.max(12, 0.42 * s);
+  g.save(); g.strokeStyle = '#5a5148'; g.lineWidth = Math.max(2, 0.04 * s); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, base); g.lineTo(px, top - 2); g.stroke();
+  g.fillStyle = '#5a5148'; g.beginPath(); g.arc(px, top - 2, Math.max(2.5, 0.05 * s), 0, Math.PI * 2); g.fill();
+  const col = sp < 0.1 ? '#9a9184' : windCol(sp), pn = (typeof pTotN === 'function' ? pTotN() : 0);
+  const str = Math.min(sp / 5, 1);                                     // 바람 세기: 셀수록 곧게 뻗음
+  const side = sp < 0.1 ? 0.3 : w.z / sp, hs = Math.abs(side) < 0.3 ? 0.3 * (side < 0 ? -1 : 1) : side;
+  const L = (0.55 + 0.7 * str) * s * (0.55 + 0.45 * Math.abs(hs));     // 앞뒤 바람일수록 옆 길이가 짧아 보임
+  // 아래로 처짐: 약한 바람 + 누르는 바람(칸마다 6°), 올리는 바람이면 위로
+  let ang = (1 - str) * 48 + 6 + clamp(pn, -4, 4) * 6; ang = clamp(ang, -25, 60) * Math.PI / 180;   // 늘 약간 대각, 누르는 바람은 칸마다 6° 더 아래
+  const dx = Math.sign(hs) * L * Math.cos(ang), dy = L * Math.sin(ang);
+  const tail = sp < 0.1 ? 0 : w.x / sp;                                // +: 뒷바람(과녁 쪽으로 멀어짐) / −: 맞바람(나에게 다가옴)
+  const far = clamp(1 - 0.45 * tail, 0.55, 1.4);                       // 깃발 끝 높이 비율 (원근)
+  const t = performance.now() / 1000, amp = fh * 0.16 * (0.3 + str), N = 6;
+  const P0 = [px, top], P1 = [px, top + fh], Q0 = [px + dx, top + dy + fh * (1 - far) / 2], Q1 = [Q0[0], Q0[1] + fh * far];
+  const lerp = (A, B, u) => [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u];
+  const wave = u => Math.sin(u * Math.PI * 2.2 - t * 7) * amp * u;     // 깃대에서 멀수록 크게 펄럭
+  g.beginPath(); for (let i = 0; i <= N; i++) { const u = i / N, p = lerp(P0, Q0, u); i ? g.lineTo(p[0], p[1] + wave(u)) : g.moveTo(p[0], p[1]); }
+  for (let i = N; i >= 0; i--) { const u = i / N, p = lerp(P1, Q1, u); g.lineTo(p[0], p[1] + wave(u)); } g.closePath();
+  const gr = g.createLinearGradient(P0[0], P0[1], Q0[0], Q0[1]); gr.addColorStop(0, col); gr.addColorStop(1, col + 'cc'); g.fillStyle = gr; g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; g.stroke();
+  // 접힌 주름 한 줄
+  g.beginPath(); for (let i = 0; i <= N; i++) { const u = i / N, a1 = lerp(P0, Q0, u), b1 = lerp(P1, Q1, u), m = lerp(a1, b1, 0.5); i ? g.lineTo(m[0], m[1] + wave(u) + Math.cos(u * 9 - t * 7) * amp * 0.25) : g.moveTo(m[0], m[1]); }
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
   g.font = `800 ${Math.max(10, Math.round(0.2 * s))}px sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = '#3d362f';
   const tx = sp < 0.1 ? '무풍' : `${sp.toFixed(1)}`; g.strokeText(tx, px, base + Math.max(12, 0.25 * s)); g.fillText(tx, px, base + Math.max(12, 0.25 * s));
   g.restore();
