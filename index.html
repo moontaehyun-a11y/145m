@@ -2143,7 +2143,7 @@ function makeAnim3(T){
     bendShaft(bz, by);
     const end = c.getPointAt(1); A.arrow.position.copy(u >= 1 ? end : p); A.arrow.visible = true; return { p: u >= 1 ? end : p, d };
   };
-  const dim = on => { const m = T.pathMesh && T.pathMesh.material; if (!m) return; m.transparent = true; m.opacity = on ? 0.12 : 1; m.depthWrite = !on; m.needsUpdate = true; };   // 날아가는 동안 길은 흐리게 (화살이 길 속에 묻히지 않게)
+  const dim = on => { T.dyn.children.forEach(o => { if (o.isSprite) o.visible = !on; }); const m = T.pathMesh && T.pathMesh.material; if (!m) return; m.transparent = true; m.opacity = on ? 0.12 : 1; m.depthWrite = !on; m.needsUpdate = true; };   // 날아가는 동안 길은 흐리게 (화살이 길 속에 묻히지 않게)
   A.start = () => { if (!T.flight) return; dim(true); A.on = true; A.t = 0; A.hold = 0; T.controls.enabled = false; $('fly3hud').hidden = false; };
   A.step = dt => {
     const cam = T.camera, c = curve(); 
@@ -2151,7 +2151,7 @@ function makeAnim3(T){
       const u = A.t < 0.08 ? A.t * A.t / 0.16 : A.t - 0.04, uu = Math.min(1, u / 0.96);   // 떠날 때 살짝 천천히
       const { p, d } = A.place(uu, A.t * A.dur);
       const side = new V(-d.z, 0, d.x).normalize().multiplyScalar(1.1), back = d.clone().multiplyScalar(-2.6);
-      const want = p.clone().add(back).add(side).add(new V(0, 0.55, 0)); cam.position.lerp(want, Math.min(1, dt * 4)); cam.lookAt(p.clone().add(d.clone().multiplyScalar(0.8)));
+      const want = p.clone().add(back).add(side).add(new V(0, 0.55, 0)); cam.position.lerp(want, A.t < 0.02 ? 1 : Math.min(1, dt * 14));   // 화살 바로 뒤를 바짝 따라감 cam.lookAt(p.clone().add(d.clone().multiplyScalar(0.8)));
       cam.fov = 38; cam.updateProjectionMatrix();
       const dist = Math.round(c.getPointAt(uu).x), secs = (uu * 3.7).toFixed(1);
       $('fly3hud').textContent = `🏹 ${dist} m · ${secs}초 (천천히 보기)`;
