@@ -107,7 +107,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .nudge.pn{width:50px;min-height:46px;font-size:12.5px}.nudge.pn b{font-size:9.5px}#pDn{color:#b5651d}#pUp{color:#2f5f8f}
 .nudge small{font-size:9.5px;color:var(--ink2);font-weight:700;min-height:1em}
 .nudge:active{background:rgba(33,28,24,.85);color:#fff}.nudge:active small{color:#ddd}
-#v3d{position:fixed;inset:0;z-index:60;background:#cfdde6}
+#v3d{position:fixed;inset:0;z-index:65;background:#cfdde6}#wx3d{display:none!important}
 #v3d[hidden]{display:none}
 #w3d{position:absolute;inset:0}
 #w3d canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -544,7 +544,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="aimMode" id="aimMode"><button type="button" data-m="wind">🌬 바람 설정</button><button type="button" data-m="aim">🎯 내 표 설정</button></div>
-      <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="flagRow" id="flagRow"></div><div class="wread" id="wRead" hidden></div><div class="pinfo" id="pInfo"></div><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
+      <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="flagRow" id="flagRow"></div><div class="wread" id="wRead" hidden></div><div class="pinfo" id="pInfo"></div><button class="btn" id="w3dBtn" type="button" style="width:100%;margin:2px 0 6px">🧊 바람 구조 3D로 보기</button><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
       <div class="fixRow" id="fixRow" hidden><span class="fxn">↔ 좌우 바람</span><button type="button" class="fxb" id="fixZm">−</button><b id="fixZv"></b><button type="button" class="fxb" id="fixZp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↕ 앞뒤 바람</span><button type="button" class="fxb" id="fixXm">−</button><b id="fixXv"></b><button type="button" class="fxb" id="fixXp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↗ 앞 대각</span><button type="button" class="fxb" id="fixHm">−</button><b id="fixHv"></b><button type="button" class="fxb" id="fixHp">+</button><span>옆으로 더 밀림</span><span class="fxbr"></span><span class="fxn">↘ 뒤 대각</span><button type="button" class="fxb" id="fixAm">−</button><b id="fixAv"></b><button type="button" class="fxb" id="fixAp">+</button><span>옆으로 더 밀림</span><span class="fxbr"></span><button type="button" class="fxl" id="fixLearn">📈 내 기록으로 안내선</button><span class="fixSt" id="fixSt"></span></div>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
@@ -1941,6 +1941,7 @@ async function open3d(){
 }
 function close3d(){ $('v3d').hidden = true; if (T3) T3.running = false; }
 $('b3d').onclick = open3d; $('c3d').onclick = close3d;
+$('w3dBtn').onclick = () => open3d();   // 🚩 바람 설정 창에서 3D (닫으면 창으로 돌아옴)
 $('wx3d').onclick = () => { $('startMsg').textContent = ''; renderRgList(); $('vStart').hidden = false; };   // 3D 화면에서도 날씨 읽기 (받으면 3D가 바로 바뀜)
 
 document.querySelectorAll('#v3d .viewbar [data-v]').forEach(b => b.onclick = () => T3 && T3.view(b.dataset.v));
