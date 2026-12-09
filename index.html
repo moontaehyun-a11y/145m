@@ -2131,7 +2131,7 @@ function makeAnim3(T){
     if (shaft) { shaft.geometry.dispose(); shaft.geometry = geo; } else { shaft = new THREE.Mesh(geo, shaftMat); A.arrow.add(shaft); }
     tail.position.set(-LEN, by, bz); tail.rotation.y = Math.atan2(2 * bz, LEN) ; tail.rotation.z = -Math.atan2(2 * by, LEN);
   };
-  bendShaft(0, 0); A.arrow.visible = false; T.scene.add(A.arrow);
+  bendShaft(0, 0); A.arrow.visible = false; A.arrow.scale.setScalar(2.4); T.scene.add(A.arrow);   // 잘 보이게 2.4배로 그림
   const curve = () => new THREE.CatmullRomCurve3(T.flight.pts);
   A.place = (u, tReal = 99) => {   // u: 0 사대 → 1 과녁
     const c = curve(), p = c.getPointAt(Math.min(u, 0.999)), d = c.getTangentAt(Math.min(u, 0.999)).normalize(), w = T.wind;
@@ -2150,8 +2150,8 @@ function makeAnim3(T){
     if (A.t < 1) { A.t = Math.min(1, A.t + dt / A.dur);
       const u = A.t < 0.08 ? A.t * A.t / 0.16 : A.t - 0.04, uu = Math.min(1, u / 0.96);   // 떠날 때 살짝 천천히
       const { p, d } = A.place(uu, A.t * A.dur);
-      const side = new V(-d.z, 0, d.x).normalize().multiplyScalar(1.1), back = d.clone().multiplyScalar(-2.6);
-      const want = p.clone().add(back).add(side).add(new V(0, 0.55, 0)); cam.position.lerp(want, A.t < 0.02 ? 1 : Math.min(1, dt * 14));   // 화살 바로 뒤를 바짝 따라감 cam.lookAt(p.clone().add(d.clone().multiplyScalar(0.8)));
+      const side = new V(-d.z, 0, d.x).normalize().multiplyScalar(2.2), back = d.clone().multiplyScalar(-2.4);
+      const want = p.clone().add(back).add(side).add(new V(0, 0.7, 0)); cam.position.lerp(want, A.t < 0.02 ? 1 : Math.min(1, dt * 14));   // 화살 바로 뒤를 바짝 따라감 cam.lookAt(p.clone().add(d.clone().multiplyScalar(-0.6)));   // 화살 몸통 가운데를 봄
       cam.fov = 38; cam.updateProjectionMatrix();
       const dist = Math.round(c.getPointAt(uu).x), secs = (uu * 3.7).toFixed(1);
       $('fly3hud').textContent = `🏹 ${dist} m · ${secs}초 (천천히 보기)`;
