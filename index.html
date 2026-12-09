@@ -2187,7 +2187,15 @@ function onFace3(geo, p, color, off){
 // 사대에서 과녁 그림의 한 점까지 날아가는 화살 궤적 (bend: 처음에 겨냥한 쪽으로 휘었다가 바람에 밀려 들어오는 정도)
 function path3(hit, apex, bend){
   const A = new THREE.Vector3(0.3, 1.65, 0), Bw = f2w(hit.y, hit.z), B = new THREE.Vector3(Bw.x, Bw.y, Bw.z), pts = [];
-  for (let i = 0; i <= 50; i++) { const t = i / 50, p = A.clone().lerp(B, t); p.y += 4 * apex * t * (1 - t) + bend.y * t * (1 - t); p.z += bend.z * t * (1 - t); pts.push(p); }
+  // 실제 탄도: 화살은 '내 표' 쪽으로 곧게 나가고, 바람(옆으로 밀림·누르는/올리는 바람)은 날아가는 내내 쌓인다.
+  // 화살이 느려지는 뒤쪽일수록 바람에 오래 머물러 더 크게 밀린다 → 앞쪽은 거의 곧고 뒤쪽에서 확 꺾인다 (t^2.6 꼴).
+  // 공기 저항 때문에 정점은 가운데보다 과녁 쪽에 있고 내려오는 쪽이 더 가파르다. 맞바람이면 더 가파르고, 뒷바람이면 완만해진다.
+  // 누르는 바람은 화살을 덜 뜨게 하고 내려올 때 더 눌러 떨어뜨리고, 올리는 바람은 그 반대.
+  const w = (typeof S !== 'undefined' && S.w) || { x: 0, z: 0 }, wy = typeof exV === 'function' ? clamp(-exV() * 0.05, -1.5, 1.5) : 0;
+  const tp = clamp(0.58 - 0.012 * (w.x || 0) + 0.01 * wy, 0.52, 0.68), pw = Math.log(0.5) / Math.log(tp), apE = apex * (1 + 0.05 * wy);
+  const K = 2.6, EX = 3;   // EX: 휘는 모양이 눈에 보이게 가운데 어긋남만 3배로 키움 (쏘는 자리·맞는 자리는 그대로)
+  for (let i = 0; i <= 60; i++) { const t = i / 60, p = A.clone().lerp(B, t), u = Math.pow(t, pw), q = EX * (t - Math.pow(t, K));   // A→내 표 쪽으로 나가 t^K 로 밀려 맞는 자리로
+    p.y += 4 * apE * u * (1 - u) + bend.y * q; p.z += bend.z * q; pts.push(p); }
   return pts;
 }
 var WALLT = 0.08;   // 벽 두께 = 길이 반의 8% (10 m 벽이면 약 0.8 m). 3D와 선찰지형이 함께 쓴다
