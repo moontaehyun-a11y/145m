@@ -2120,7 +2120,7 @@ function build3d(){
 // ---------- 화살 날아가는 모습: 화살 모형 + 천천히 따라가는 카메라 ----------
 function makeAnim3(T){
   const V = THREE.Vector3, A = { on: false, t: 0, hold: 0, dur: 9, arrow: new THREE.Group() };
-  const LEN = 0.88, R = 0.0085, shaftMat = new THREE.MeshLambertMaterial({ color: 0xc9a35f }), fl = new THREE.MeshLambertMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }), fl2 = new THREE.MeshLambertMaterial({ color: 0xc2362b, side: THREE.DoubleSide });
+  const LEN = 0.9, R = 0.011, shaftMat = new THREE.MeshLambertMaterial({ color: 0xc9a35f }), fl = new THREE.MeshLambertMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }), fl2 = new THREE.MeshLambertMaterial({ color: 0xc2362b, side: THREE.DoubleSide });
   let shaft = null; const tail = new THREE.Group(); A.arrow.add(tail);
   const tip = new THREE.Mesh(new THREE.ConeGeometry(R * 1.6, 0.05, 10), new THREE.MeshLambertMaterial({ color: 0x333333 })); tip.rotation.z = -Math.PI / 2; tip.position.x = 0.025; A.arrow.add(tip);
   [0, 1, 2].forEach(k => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.14, 0, 0, 0.03, 0.035, 0], 3)); g.computeVertexNormals();
@@ -2143,7 +2143,8 @@ function makeAnim3(T){
     bendShaft(bz, by);
     const end = c.getPointAt(1); A.arrow.position.copy(u >= 1 ? end : p); A.arrow.visible = true; return { p: u >= 1 ? end : p, d };
   };
-  A.start = () => { if (!T.flight) return; A.on = true; A.t = 0; A.hold = 0; T.controls.enabled = false; $('fly3hud').hidden = false; };
+  const dim = on => { const m = T.pathMesh && T.pathMesh.material; if (!m) return; m.transparent = true; m.opacity = on ? 0.12 : 1; m.depthWrite = !on; m.needsUpdate = true; };   // 날아가는 동안 길은 흐리게 (화살이 길 속에 묻히지 않게)
+  A.start = () => { if (!T.flight) return; dim(true); A.on = true; A.t = 0; A.hold = 0; T.controls.enabled = false; $('fly3hud').hidden = false; };
   A.step = dt => {
     const cam = T.camera, c = curve(); 
     if (A.t < 1) { A.t = Math.min(1, A.t + dt / A.dur);
@@ -2159,7 +2160,7 @@ function makeAnim3(T){
       cam.position.lerp(want, Math.min(1, dt * 2.5)); cam.lookAt(e);
       const L = T.flight.L, mz = cm(L.z), my = cm(L.y - CY);
       $('fly3hud').textContent = `🎯 ${[my && `${my > 0 ? '위' : '아래'} ${Math.abs(my)} cm`, mz && `${mz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(mz)} cm`].filter(Boolean).join(' · ') || '홍심'}`;
-      if (A.hold > 2.6) { A.on = false; T.controls.target.copy(e); T.controls.enabled = true; T.controls.update(); setTimeout(() => { $('fly3hud').hidden = true; }, 1500); }
+      if (A.hold > 2.6) { A.on = false; dim(false); T.controls.target.copy(e); T.controls.enabled = true; T.controls.update(); setTimeout(() => { $('fly3hud').hidden = true; }, 1500); }
     }
   };
   return A;
@@ -2258,7 +2259,7 @@ function update3d(){
   // 버전1: 내 표로 쏘면 어디에 맞을지 = 홍심 + (내 표 − 홍심에 맞히려면 겨눌 곳). 바람·간격·같은 표·대각 % 모두 반영
   const a = aim(), sg = sugg(), L = { z: a.z - sg.z, y: CY + a.y - sg.y }, apex = 11, drift = { z: L.z, y: L.y - CY };
   const pMine = path3(L, apex, { z: a.z - L.z, y: a.y - L.y });   // 처음엔 내 표 쪽으로 나가다 바람에 밀려 휘어 들어온다
-  dyn.add(tube3(pMine, 0xc2362b, 0.07, 1));
+  T.pathMesh = tube3(pMine, 0xc2362b, 0.07, 1); dyn.add(T.pathMesh);
   const offC = Math.hypot(drift.z, drift.y) > 0.05;
   if (offC) dyn.add(tube3(path3({ z: 0, y: CY }, apex, { z: sg.z, y: sg.y - CY }), 0x0b8a4e, 0.045, 0.55));   // 홍심에 맞는 길 (안내 자리로 쐈다면)
   dyn.add(onFace3(new THREE.RingGeometry(0.09, 0.16, 28), a, 0xc2362b, 0.012));
