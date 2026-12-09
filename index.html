@@ -120,6 +120,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 #vStart,#vDir,#vLoc{z-index:70}
 .legend3{position:absolute;left:10px;bottom:var(--nh,10px);background:rgba(244,239,228,.88);border:1px solid rgba(31,28,24,.18);border-radius:9px;padding:5px 10px;font-size:12px;line-height:1.6;z-index:2;max-width:min(340px,calc(100% - 20px))}
 .legend3 i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.fly3hud{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3;background:rgba(31,28,24,.78);color:#fff;border-radius:16px;padding:5px 12px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
 .story3{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2;background:rgba(31,28,24,.82);color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;line-height:1.5;font-weight:500;text-align:center}
 .story3:empty{display:none}
 .d3msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;color:var(--ink2);text-align:center;padding:0 20px}
@@ -777,7 +778,8 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 </div>
 <div id="v3d" hidden>
   <div id="w3d"></div>
-  <div class="viewbar"><button id="c3d" class="x">✕</button><button data-v="side" class="on">측면 전체</button><button data-v="archer">사대 시점</button><button data-v="target">과녁 근접</button><button data-v="top">위에서</button><button id="wx3d" class="wxb">📍 날씨</button></div>
+  <div class="viewbar"><button id="c3d" class="x">✕</button><button data-v="side" class="on">측면 전체</button><button data-v="archer">사대 시점</button><button data-v="target">과녁 근접</button><button data-v="top">위에서</button><button id="wx3d" class="wxb">📍 날씨</button><button id="fly3d" class="wxb" style="display:inline-block!important">🏹 화살 날아가는 모습</button></div>
+  <div class="fly3hud" id="fly3hud" hidden></div>
   <div class="legend3" id="lg3d"></div>
   <div class="story3" id="i3d"></div>
   <div class="d3msg" id="m3d">3D 화면을 불러오는 중…</div>
@@ -1939,12 +1941,13 @@ async function open3d(){
   if (!T3) { T3 = build3d(); T3.view('side'); }
   update3d(); T3.running = true; requestAnimationFrame(T3.loop);
 }
-function close3d(){ $('v3d').hidden = true; if (T3) T3.running = false; }
+function close3d(){ $('v3d').hidden = true; if (T3) { T3.running = false; if (T3.anim) { T3.anim.on = false; T3.controls.enabled = true; } } $('fly3hud').hidden = true; }
 $('b3d').onclick = open3d; $('c3d').onclick = close3d;
+$('fly3d').onclick = () => { if (!T3) return; if (!T3.anim) T3.anim = makeAnim3(T3); update3d(); T3.anim.start(); };
 $('w3dBtn').onclick = () => open3d();   // 🚩 바람 설정 창에서 3D (닫으면 창으로 돌아옴)
 $('wx3d').onclick = () => { $('startMsg').textContent = ''; renderRgList(); $('vStart').hidden = false; };   // 3D 화면에서도 날씨 읽기 (받으면 3D가 바로 바뀜)
 
-document.querySelectorAll('#v3d .viewbar [data-v]').forEach(b => b.onclick = () => T3 && T3.view(b.dataset.v));
+document.querySelectorAll('#v3d .viewbar [data-v]').forEach(b => b.onclick = () => { if (!T3) return; if (T3.anim && T3.anim.on) { T3.anim.on = false; T3.controls.enabled = true; $('fly3hud').hidden = true; } T3.view(b.dataset.v); });
 
 function build3d(){
   const host = $('w3d');
@@ -2110,9 +2113,56 @@ function build3d(){
       s.yaw.rotation.y += Math.sin(tsec * (1.3 + tb * 3) + i * 1.7) * tb * 0.02;
       s.pitch.rotation.z = (s.droopT ?? -1.3) + Math.sin(tsec * (2 + ls) + i) * (0.04 + ls * 0.01 + tb * 0.08); s.pitch.rotation.x = Math.sin(tsec * 3.1 + i * 2) * (0.05 * Math.min(1, ls / 3) + tb * 0.12);
     });
-    controls.update(); renderer.render(scene, camera);
+    if (st.anim && st.anim.on) st.anim.step(dt); else controls.update(); renderer.render(scene, camera);
   };
   return st;
+}
+// ---------- 화살 날아가는 모습: 화살 모형 + 천천히 따라가는 카메라 ----------
+function makeAnim3(T){
+  const V = THREE.Vector3, A = { on: false, t: 0, hold: 0, dur: 9, arrow: new THREE.Group() };
+  const LEN = 0.88, R = 0.0085, shaftMat = new THREE.MeshLambertMaterial({ color: 0xc9a35f }), fl = new THREE.MeshLambertMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }), fl2 = new THREE.MeshLambertMaterial({ color: 0xc2362b, side: THREE.DoubleSide });
+  let shaft = null; const tail = new THREE.Group(); A.arrow.add(tail);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(R * 1.6, 0.05, 10), new THREE.MeshLambertMaterial({ color: 0x333333 })); tip.rotation.z = -Math.PI / 2; tip.position.x = 0.025; A.arrow.add(tip);
+  [0, 1, 2].forEach(k => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.14, 0, 0, 0.03, 0.035, 0], 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, k === 0 ? fl2 : fl); m.rotation.x = k * Math.PI * 2 / 3; tail.add(m); });
+  const bendShaft = (bz, by) => {   // 꼬리 쪽이 휘는 화살대 (촉 = 원점, 꼬리 = −LEN)
+    const pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12, q = (1 - u) * (1 - u); pts.push(new V(-LEN + u * LEN, by * q, bz * q)); }
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, R, 6, false);
+    if (shaft) { shaft.geometry.dispose(); shaft.geometry = geo; } else { shaft = new THREE.Mesh(geo, shaftMat); A.arrow.add(shaft); }
+    tail.position.set(-LEN, by, bz); tail.rotation.y = Math.atan2(2 * bz, LEN) ; tail.rotation.z = -Math.atan2(2 * by, LEN);
+  };
+  bendShaft(0, 0); A.arrow.visible = false; T.scene.add(A.arrow);
+  const curve = () => new THREE.CatmullRomCurve3(T.flight.pts);
+  A.place = (u, tReal = 99) => {   // u: 0 사대 → 1 과녁
+    const c = curve(), p = c.getPointAt(Math.min(u, 0.999)), d = c.getTangentAt(Math.min(u, 0.999)).normalize(), w = T.wind;
+    const yaw = -w.z * 0.012, pit = (w.y || 0) * 0.01;   // 바람 쪽으로 촉이 살짝 돌아감 (보이게 키움)
+    const dir = d.clone(); dir.z += yaw; dir.y += pit; dir.normalize();
+    A.arrow.quaternion.setFromUnitVectors(new V(1, 0, 0), dir);
+    const flex = 0.05 * Math.sin(tReal * 9) * Math.exp(-tReal * 0.9);          // 떠날 때 화살이 출렁이는 떨림 (천천히 잦아듦)
+    const bz = clamp(w.z * 0.011, -0.09, 0.09) + flex, by = clamp(-(w.y || 0) * 0.02, -0.06, 0.06) - Math.abs(flex) * 0.15;   // 꼬리는 바람이 미는 쪽으로
+    bendShaft(bz, by);
+    const end = c.getPointAt(1); A.arrow.position.copy(u >= 1 ? end : p); A.arrow.visible = true; return { p: u >= 1 ? end : p, d };
+  };
+  A.start = () => { if (!T.flight) return; A.on = true; A.t = 0; A.hold = 0; T.controls.enabled = false; $('fly3hud').hidden = false; };
+  A.step = dt => {
+    const cam = T.camera, c = curve(); 
+    if (A.t < 1) { A.t = Math.min(1, A.t + dt / A.dur);
+      const u = A.t < 0.08 ? A.t * A.t / 0.16 : A.t - 0.04, uu = Math.min(1, u / 0.96);   // 떠날 때 살짝 천천히
+      const { p, d } = A.place(uu, A.t * A.dur);
+      const side = new V(-d.z, 0, d.x).normalize().multiplyScalar(1.1), back = d.clone().multiplyScalar(-2.6);
+      const want = p.clone().add(back).add(side).add(new V(0, 0.55, 0)); cam.position.lerp(want, Math.min(1, dt * 4)); cam.lookAt(p.clone().add(d.clone().multiplyScalar(0.8)));
+      cam.fov = 38; cam.updateProjectionMatrix();
+      const dist = Math.round(c.getPointAt(uu).x), secs = (uu * 3.7).toFixed(1);
+      $('fly3hud').textContent = `🏹 ${dist} m · ${secs}초 (천천히 보기)`;
+    } else {   // 과녁에 꽂힌 모습을 잠깐 보여 준다
+      A.place(1, 99); A.hold += dt; const e = c.getPointAt(1), want = new V(e.x - 3.2, e.y + 0.5, e.z + 1.6);
+      cam.position.lerp(want, Math.min(1, dt * 2.5)); cam.lookAt(e);
+      const L = T.flight.L, mz = cm(L.z), my = cm(L.y - CY);
+      $('fly3hud').textContent = `🎯 ${[my && `${my > 0 ? '위' : '아래'} ${Math.abs(my)} cm`, mz && `${mz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(mz)} cm`].filter(Boolean).join(' · ') || '홍심'}`;
+      if (A.hold > 2.6) { A.on = false; T.controls.target.copy(e); T.controls.enabled = true; T.controls.update(); setTimeout(() => { $('fly3hud').hidden = true; }, 1500); }
+    }
+  };
+  return A;
 }
 function windColor3(sp){ const a = new THREE.Color(0x3b82c4), b = new THREE.Color(0xe0a12a), c = new THREE.Color(0xd2382c); return sp < 4 ? a.lerp(b, sp / 4) : b.lerp(c, Math.min(1, (sp - 4) / 5)); }
 function windArrow3(sp, color){
@@ -2205,14 +2255,18 @@ function update3d(){
   });
   // 움직이는 것들 다시 그림
   const dyn = T.dyn; while (dyn.children.length) { const o = dyn.children.pop(); o.traverse && o.traverse(k => { if (k.geometry) k.geometry.dispose(); }); }
-  const a = aim(), b0 = { z: P.baseZ || 0, y: P.baseY }, drift = { z: b0.z - a.z, y: b0.y - a.y }, apex = 11;
-  // 오늘 표로 쏜 화살(빨강): 바람을 거슬러 겨냥한 쪽으로 나갔다가 홍심으로
-  dyn.add(tube3(path3({ z: 0, y: CY }, apex, { z: (a.z - b0.z) * 2, y: 0 }), 0xc2362b, 0.09, 1));
-  // 기준표 그대로 쏜 화살(회색): 바람에 밀린 자리로
-  if (Math.hypot(drift.z, drift.y) > 0.03) dyn.add(tube3(path3({ z: drift.z, y: CY + drift.y }, apex, { z: 0, y: 0 }), 0x6b6b6b, 0.06, 0.7));
+  // 버전1: 내 표로 쏘면 어디에 맞을지 = 홍심 + (내 표 − 홍심에 맞히려면 겨눌 곳). 바람·간격·같은 표·대각 % 모두 반영
+  const a = aim(), sg = sugg(), L = { z: a.z - sg.z, y: CY + a.y - sg.y }, apex = 11, drift = { z: L.z, y: L.y - CY };
+  const pMine = path3(L, apex, { z: a.z - L.z, y: a.y - L.y });   // 처음엔 내 표 쪽으로 나가다 바람에 밀려 휘어 들어온다
+  dyn.add(tube3(pMine, 0xc2362b, 0.07, 1));
+  const offC = Math.hypot(drift.z, drift.y) > 0.05;
+  if (offC) dyn.add(tube3(path3({ z: 0, y: CY }, apex, { z: sg.z, y: sg.y - CY }), 0x0b8a4e, 0.045, 0.55));   // 홍심에 맞는 길 (안내 자리로 쐈다면)
   dyn.add(onFace3(new THREE.RingGeometry(0.09, 0.16, 28), a, 0xc2362b, 0.012));
-  const aw = f2w(a.y, a.z), al = T.label('오늘 표', '#9e2f22', 'rgba(255,255,255,.9)', 26); al.position.set(aw.x - 0.3, aw.y + 0.45, aw.z); al.scale.multiplyScalar(0.35); dyn.add(al);
-  if (Math.hypot(drift.z, drift.y) > 0.03) dyn.add(onFace3(new THREE.CircleGeometry(0.06, 24), { z: drift.z, y: CY + drift.y }, 0x444444, 0.016));
+  const aw = f2w(a.y, a.z), al = T.label('내 표', '#9e2f22', 'rgba(255,255,255,.9)', 26); al.position.set(aw.x - 0.3, aw.y + 0.45, aw.z); al.scale.multiplyScalar(0.35); dyn.add(al);
+  dyn.add(onFace3(new THREE.CircleGeometry(0.07, 24), L, 0x9e2f22, 0.016));
+  const lw3 = f2w(L.y, L.z), ll = T.label('맞는 자리', '#5a1a12', 'rgba(255,255,255,.9)', 24); ll.position.set(lw3.x - 0.3, lw3.y - 0.35, lw3.z); ll.scale.multiplyScalar(0.3); dyn.add(ll);
+  T.flight = { pts: pMine, L, a };
+  if (T.anim && T.anim.arrow && !T.anim.on) T.anim.place(1);   // 날아간 화살은 맞은 자리에 꽂아 둔다
   // 지형지물 (지형 창에서 놓은 것)
   const TF3 = window.terrainFeatures ? window.terrainFeatures() : [];
   groundShape(T, TF3);
@@ -2235,11 +2289,10 @@ function update3d(){
   const pl = T.label(`${ex > 0 ? 'H 고기압' : ex < 0 ? 'L 저기압' : '평기압'} ${S.pressure} hPa`, ex > 0 ? '#1f4a78' : ex < 0 ? '#a8402c' : '#6b604f', 'rgba(255,255,255,.9)', 34);
   pl.position.set(80, 27, 0); pl.scale.multiplyScalar(1.6); dyn.add(pl);
   // 범례·설명
-  $('lg3d').innerHTML = `<div><i style="background:#c2362b"></i>오늘 표로 쏜 화살 → 홍심</div>${Math.hypot(drift.z, drift.y) > 0.03 ? '<div><i style="background:#6b6b6b"></i>기준표 그대로 쏜 화살</div>' : ''}<div><i style="background:#3b82c4"></i>바람 흐름 (색: 약 → 강)</div>`;
+  $('lg3d').innerHTML = `<div><i style="background:#c2362b"></i>내 표로 쏜 화살 길</div>${offC ? '<div><i style="background:#0b8a4e"></i>홍심에 맞는 길</div>' : ''}<div><i style="background:#3b82c4"></i>바람 흐름</div>`;
   const miss = [Math.abs(drift.z) >= 0.02 ? `${drift.z > 0 ? '오른쪽' : '왼쪽'} ${cm(Math.abs(drift.z))} cm` : '', Math.abs(drift.y) >= 0.02 ? `${drift.y > 0 ? '위' : '아래'} ${cm(Math.abs(drift.y))} cm` : ''].filter(Boolean).join(', ');
-  const pres = ex > 0 ? '고기압 누르는 바람' : ex < 0 ? '저기압 올리는 바람' : '';
-  const hor = sp < 0.3 ? '' : windWords(w);
-  $('i3d').textContent = `${[pres, hor].filter(Boolean).join(' · ') || '평기압에 바람도 거의 없는 고요한 상태'}입니다. ${miss ? `기준표 그대로 쏘면 홍심에서 ${miss} 쪽에 떨어지니, 오늘 표로 쏘세요.` : '기준표 그대로 쏘면 됩니다.'}`;
+  const hor = sp < 0.3 ? '바람이 거의 없습니다' : windWords(w), pn3 = pTotN();
+  $('i3d').textContent = `${hor}${pn3 ? ` · ${pn3 > 0 ? '누르는' : '올리는'} 바람 ${Math.abs(pn3)}칸` : ''}. ${miss ? `내 표로 쏘면 홍심에서 ${miss}에 맞습니다.` : '내 표로 쏘면 홍심에 맞습니다.'} 🏹 화살 날아가는 모습으로 천천히 볼 수 있어요.`;
   requestAnimationFrame(() => { const h = $('i3d').offsetHeight; $('v3d').style.setProperty('--nh', (h + 20) + 'px'); });
 }
 
