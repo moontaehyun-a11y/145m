@@ -379,6 +379,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 #pinMag .pmInfo{color:#fff;font-size:14px;font-weight:800;min-height:20px}
 #pinMag .pmPad{display:flex;gap:8px;align-items:center;color:#ddd;font-size:12px}#pinMag .pmPad .pmStep{width:auto;padding:0 10px;font-size:13px;background:#fff6e6}#pinMag .pmPad button{width:46px;height:40px;border-radius:10px;border:0;background:#fff;font-size:17px;font-weight:900;cursor:pointer}
 #pinMag .pmBtns{display:flex;gap:8px;width:min(92vw,420px)}#pinMag .pmBtns .btn{flex:1}
+.pinfo{margin:8px 0 4px;background:#f6f3ec;border:1px solid #e6dccb;border-radius:10px;padding:7px 9px;font-size:12.5px;line-height:1.55}.pinfo .btn{margin:0 0 4px;padding:6px 10px}.pinfo .big{font-size:15px;font-weight:900}.pinfo .sm{font-size:11px;color:var(--ink2)}
 .dotleg{margin-top:10px;background:#f7f9fc;border:1px solid #dfe6f0;border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.7}.dotleg b{display:block;font-size:12.5px}.dotleg div{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.dotleg i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;margin-left:4px}
 .sjtipd{margin:6px 0}.sjtipd summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--ink2)}
 </style>
@@ -542,7 +543,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
 
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="aimMode" id="aimMode"><button type="button" data-m="wind">🌬 바람 설정</button><button type="button" data-m="aim">🎯 내 표 설정</button></div>
-      <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="flagRow" id="flagRow"></div><div class="wread" id="wRead" hidden></div><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
+      <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="flagRow" id="flagRow"></div><div class="wread" id="wRead" hidden></div><div class="pinfo" id="pInfo"></div><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
       <div class="fixRow" id="fixRow" hidden><span class="fxn">↔ 좌우 바람</span><button type="button" class="fxb" id="fixZm">−</button><b id="fixZv"></b><button type="button" class="fxb" id="fixZp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↕ 앞뒤 바람</span><button type="button" class="fxb" id="fixXm">−</button><b id="fixXv"></b><button type="button" class="fxb" id="fixXp">+</button><span>까지 같은 표</span><span class="fxbr"></span><button type="button" class="fxl" id="fixLearn">📈 내 기록으로 안내선</button><span class="fixSt" id="fixSt"></span></div>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
@@ -1505,7 +1506,7 @@ function hitWords(m){
 // ☝ 직접: 켜 두면 과녁을 누르거나 끌어서 표를 그 자리에 놓는다 (그 자리에 맞는 바람 값으로 거꾸로 맞춤)
 function renderFix(){
   const aimT = ptab === 'aim'; $('aimMode').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'aim') === aimT));
-  $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = true; if (!aimT) try { renderFlag(); } catch (e) {}
+  $('tabW').hidden = aimT; $('fixRow').hidden = !aimT; $('hitRow').hidden = true; if (!aimT) { try { renderFlag(); } catch (e) {} try { renderPInfo(); } catch (e) {} }
   $('pickBtn').hidden = true; $('guideBtn').hidden = !aimT; $('dotBtn').hidden = !aimT; $('dotBtn').style.opacity = showDots && guide ? 1 : 0.4; $('wxClear').hidden = aimT; $('rhoBtn').hidden = true;
   $('pickBtn').innerHTML = '<span class="bi">📌</span>내 표 놓기'; $('pickBtn').title = '과녁에서 내 표 자리를 손가락으로 놓기';
   const w = effW(), sp = Math.hypot(w.x, w.z), T = fixT(), pn = pTotN();
@@ -2426,6 +2427,21 @@ function renderFlag(){
   w.hidden = false; w.innerHTML = `<div class="row" style="align-items:center;gap:6px;margin:0"><span class="grow">🏹 화살로 읽은 바람 (${R.n}발): <b>${one}</b></span><button class="btn ${autoWind() ? 'red' : ''}" id="wReadGo" type="button" style="padding:5px 8px;margin:0">${autoWind() ? '자동 ✓' : '맞추기'}</button><button class="btn" id="wReadMore" type="button" style="padding:5px 8px;margin:0">${wReadOpen ? '접기' : '자세히'}</button></div>${wReadOpen ? `<div style="margin-top:4px">${readHTML(R, false)}</div>` : ''}`;
   $('wReadGo').onclick = () => { if (autoWind()) { P.autoWind = false; saveP(); toast('바람 자동 넣기를 껐습니다'); renderFlag(); } else { P.autoWind = true; saveP(); applyRead(R); } }; $('wReadMore').onclick = () => { wReadOpen = !wReadOpen; renderFlag(); placeNudges(); };
   requestAnimationFrame(() => { try { placeNudges(); } catch (e) {} });
+}
+// ---------- 지금 기압 읽기 (정보만: 표·바람 계산에는 쓰지 않음) ----------
+function renderPInfo(){ const el = $('pInfo'); if (!el) return; const I = S.pInfo;
+  let h = `<button class="btn" id="pInfoGo" type="button">📍 지금 기압 읽기</button>`;
+  if (I) { const d = I.pRef != null ? Math.round((I.p - I.pRef) * 10) / 10 : null, t = new Date(I.at), hm = `${t.getMonth() + 1}/${t.getDate()} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+    const rp = I.rho ? (I.rho / RHO0 - 1) * 100 : null;
+    h += `<div class="big">해면기압 ${I.p.toFixed(1)} hPa${I.ps != null ? ` <span class="sm">· 현지 ${Math.round(I.ps)} hPa</span>` : ''}</div>`
+      + (d != null ? `<div>주변(1000 km) 평균 ${I.pRef.toFixed(1)} hPa보다 <b style="color:${d > 0 ? '#b5532a' : d < 0 ? '#2f6aa8' : 'inherit'}">${d > 0 ? '+' : ''}${d.toFixed(1)} hPa ${Math.abs(d) < 1 ? '(비슷함)' : d > 0 ? '높음 · 고기압 쪽' : '낮음 · 저기압 쪽'}</b></div>` : `<div>표준 1013 hPa보다 ${(I.p - 1013).toFixed(1)} hPa</div>`)
+      + `<div>기온 ${I.t != null ? Math.round(I.t) + ' °C' : '-'} · 습도 ${I.rh != null ? Math.round(I.rh) + ' %' : '-'}${rp != null ? ` · 공기밀도 ${rp >= 0 ? '+' : ''}${rp.toFixed(1)}%` : ''}</div>`
+      + `<div class="sm">${hm} 읽음 · 정보만 보여 줍니다 (표·바람 계산에는 넣지 않음)</div>`; }
+  else h += `<div class="sm">지금 있는 곳의 기압·기온을 읽어 옵니다. 표에는 영향을 주지 않습니다.</div>`;
+  el.innerHTML = h;
+  $('pInfoGo').onclick = async () => { const b = $('pInfoGo'); b.disabled = true; b.textContent = '📍 읽는 중…';
+    try { const pos = await getPos(); const wx = await fetchWx(pos); S.pInfo = { p: wx.p, ps: wx.ps, t: wx.t, rh: wx.rh, rho: wx.rho, pRef: wx.pRef, at: Date.now() }; saveS(); renderPInfo(); toast('지금 기압을 읽었습니다 (표에는 반영하지 않음)'); }
+    catch (e) { b.disabled = false; b.textContent = '📍 지금 기압 읽기'; toast(e && e.code === 1 ? '위치 권한이 필요합니다 — 설정에서 위치 허용 후 다시 눌러 주세요' : '기압을 읽지 못했습니다 — 인터넷·위치를 확인해 주세요'); } };
 }
 function updFitNote(){ const el = $('sjFitNote'); if (!el) return; let n = 0; try { n = fixData().length; } catch (e) {} const used = (P.fixFit && P.fixFit.n) || 0, nw = n - used;
   el.innerHTML = n < 10 ? `간격 맞추기에 쓸 기록 ${n}발 / 10발 (맞은 자리에 놓은 발만, 약한·센 바람 섞어서)` : nw >= 10 || !P.fixFit ? `📈 새 기록 <b>${P.fixFit ? nw : n}발</b>이 쌓였습니다 — <b>📈 간격 맞추기</b>를 눌러 보세요` : `마지막으로 맞춘 뒤 새 기록 ${nw}발 (10발 쌓이면 다시 알려 드립니다)`; }
