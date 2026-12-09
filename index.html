@@ -1659,6 +1659,7 @@ cv.addEventListener('pointermove', e => { if (pickOn && pickDrag) placeAim(e); }
 // 길게 누르기 (0.45초, 손가락을 거의 움직이지 않을 때만)
 let lp = null;
 cv.addEventListener('pointerdown', e => {
+  return;   // 간단 모드: 과녁 화면을 길게 눌러 맞은 화살을 기록하지 않음 (기록은 아래 습사 칸에서만)
   if (S.step !== 2 || !$('vPers').hidden || pickOn) return;
   const x0 = e.clientX, y0 = e.clientY;
   lp = { x0, y0, timer: setTimeout(() => {
