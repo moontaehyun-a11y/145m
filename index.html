@@ -2150,15 +2150,17 @@ function makeAnim3(T){
     if (A.t < 1) { A.t = Math.min(1, A.t + dt / A.dur);
       const u = A.t < 0.08 ? A.t * A.t / 0.16 : A.t - 0.04, uu = Math.min(1, u / 0.96);   // 떠날 때 살짝 천천히
       const { p, d } = A.place(uu, A.t * A.dur);
-      // 화살 전체(촉~깃)가 화면 폭 안에 들어오게 거리를 잡는다 (세로 화면도). 위쪽 옆에서 내려다봐 좌우로 휘는 꼬리가 잘 보이게
-      const mid = p.clone().add(d.clone().multiplyScalar(-1.08)), hf = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect), D = clamp(1.08 * 1.7 / Math.tan(Math.min(hf, cam.fov * Math.PI / 180) / 2), 3, 14);
-      const sideU = new V(-d.z, 0, d.x).normalize();
-      const want = mid.clone().add(sideU.multiplyScalar(D * 0.62)).add(new V(0, D * 0.72, 0)).add(d.clone().multiplyScalar(-D * 0.28)); cam.position.lerp(want, A.t < 0.02 ? 1 : Math.min(1, dt * 14)); cam.lookAt(mid);   /* 화살 옆을 바짝 따라가며 몸통 가운데를 봄 */
-      cam.fov = 38; cam.updateProjectionMatrix();
+      // 쏜 사람 시점: 화살 꼬리 바로 뒤·조금 위에서 과녁 쪽을 바라본다. 화살 전체가 앞에 보이고 그 너머로 과녁이 보인다
+      const SL = LEN * 2.4, tailP = p.clone().add(d.clone().multiplyScalar(-SL)), end = c.getPointAt(1);
+      const toT = end.clone().sub(tailP).normalize(), back = d.clone().multiplyScalar(0.5).add(toT.clone().multiplyScalar(0.5)).normalize();
+      const want = tailP.clone().add(back.clone().multiplyScalar(-1.9)).add(new V(0, 0.55, 0)).add(new V(-toT.z, 0, toT.x).normalize().multiplyScalar(0.18));
+      cam.position.lerp(want, A.t < 0.02 ? 1 : Math.min(1, dt * 14));
+      const look = cam.position.clone().add(d.clone().multiplyScalar(0.45).add(toT.clone().multiplyScalar(0.55)).normalize().multiplyScalar(10)); cam.lookAt(look);   /* 화살 방향과 과녁 방향 사이를 봐서 둘 다 화면에 */
+      cam.fov = 55; cam.updateProjectionMatrix();
       const dist = Math.round(c.getPointAt(uu).x), secs = (uu * 3.7).toFixed(1);
       $('fly3hud').textContent = `🏹 ${dist} m · ${secs}초 (천천히 보기)`;
     } else {   // 과녁에 꽂힌 모습을 잠깐 보여 준다
-      A.place(1, 99); A.hold += dt; const e = c.getPointAt(1), want = new V(e.x - 3.2, e.y + 0.5, e.z + 1.6);
+      A.place(1, 99); A.hold += dt; const e = c.getPointAt(1), want = new V(e.x - 4.5, e.y + 0.7, e.z + 0.35);   /* 쏜 쪽에서 과녁을 바라봄 */
       cam.position.lerp(want, Math.min(1, dt * 2.5)); cam.lookAt(e);
       const L = T.flight.L, mz = cm(L.z), my = cm(L.y - CY);
       $('fly3hud').textContent = `🎯 ${[my && `${my > 0 ? '위' : '아래'} ${Math.abs(my)} cm`, mz && `${mz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(mz)} cm`].filter(Boolean).join(' · ') || '홍심'}`;
