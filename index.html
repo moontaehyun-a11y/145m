@@ -2193,7 +2193,7 @@ function path3(hit, apex, bend){
   // 누르는 바람은 화살을 덜 뜨게 하고 내려올 때 더 눌러 떨어뜨리고, 올리는 바람은 그 반대.
   const w = (typeof S !== 'undefined' && S.w) || { x: 0, z: 0 }, wy = typeof exV === 'function' ? clamp(-exV() * 0.05, -1.5, 1.5) : 0;
   const tp = clamp(0.58 - 0.012 * (w.x || 0) + 0.01 * wy, 0.52, 0.68), pw = Math.log(0.5) / Math.log(tp), apE = apex * (1 + 0.05 * wy);
-  const K = 2.6, EX = 3;   // EX: 휘는 모양이 눈에 보이게 가운데 어긋남만 3배로 키움 (쏘는 자리·맞는 자리는 그대로)
+  const K = 2.6, EX = 1.5;   // EX: 휘는 모양이 눈에 보이게 가운데 어긋남만 1.5배로 키움 (쏘는 자리·맞는 자리는 그대로)
   for (let i = 0; i <= 60; i++) { const t = i / 60, p = A.clone().lerp(B, t), u = Math.pow(t, pw), q = EX * (t - Math.pow(t, K));   // A→내 표 쪽으로 나가 t^K 로 밀려 맞는 자리로
     p.y += 4 * apE * u * (1 - u) + bend.y * q; p.z += bend.z * q; pts.push(p); }
   return pts;
@@ -2271,7 +2271,7 @@ function update3d(){
   // 버전1: 내 표로 쏘면 어디에 맞을지 = 홍심 + (내 표 − 홍심에 맞히려면 겨눌 곳). 바람·간격·같은 표·대각 % 모두 반영
   const a = aim(), sg = sugg(), L = { z: a.z - sg.z, y: CY + a.y - sg.y }, apex = 11, drift = { z: L.z, y: L.y - CY };
   // 실제로 바람이 미는 양 (같은 표로 쏘는 세기 아래 바람도 화살은 밀린다. 그 몫은 내 표에 이미 들어 있을 뿐): 좌우 밀림 + 앞뒤 바람 + 누르는/올리는 바람
-  const ew = effW(), push = { z: fkw() * tailM(ew) * ew.z, y: fkx() * ew.x - (pShift() + pwShift()) };
+  const ew = effW(), push = { z: 1.2 * tailM(ew) * ew.z, y: 0.5 * ew.x - 3 * (pShift() + pwShift()) };   /* 145 m·약 3.7초 비행이면 옆바람 1 m/s에 화살은 1 m 남짓 밀린다 (대략값) */
   const pMine = path3(L, apex, { z: -push.z, y: -push.y });   // 바람이 없을 때 갈 쪽으로 나가다, 날아가는 내내 밀려 맞는 자리로 휘어 들어온다
   T.pathMesh = tube3(pMine, 0xc2362b, 0.07, 1); dyn.add(T.pathMesh);
   const offC = Math.hypot(drift.z, drift.y) > 0.05;
