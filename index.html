@@ -1938,7 +1938,7 @@ async function open3d(){
     if (!THREE.OrbitControls) await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
   } catch (e) { $('m3d').textContent = '3D 화면을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'; return; }
   $('m3d').hidden = true;
-  if (!T3) { T3 = build3d(); T3.view('side'); }
+  if (!T3) { T3 = build3d(); T3.view('side'); } window.__T3 = T3;
   update3d(); T3.running = true; requestAnimationFrame(T3.loop);
 }
 function close3d(){ $('v3d').hidden = true; if (T3) { T3.running = false; if (T3.anim) { T3.anim.on = false; T3.controls.enabled = true; } } $('fly3hud').hidden = true; }
