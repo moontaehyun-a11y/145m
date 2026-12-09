@@ -2270,10 +2270,12 @@ function update3d(){
   const dyn = T.dyn; while (dyn.children.length) { const o = dyn.children.pop(); o.traverse && o.traverse(k => { if (k.geometry) k.geometry.dispose(); }); }
   // 버전1: 내 표로 쏘면 어디에 맞을지 = 홍심 + (내 표 − 홍심에 맞히려면 겨눌 곳). 바람·간격·같은 표·대각 % 모두 반영
   const a = aim(), sg = sugg(), L = { z: a.z - sg.z, y: CY + a.y - sg.y }, apex = 11, drift = { z: L.z, y: L.y - CY };
-  const pMine = path3(L, apex, { z: a.z - L.z, y: a.y - L.y });   // 처음엔 내 표 쪽으로 나가다 바람에 밀려 휘어 들어온다
+  // 실제로 바람이 미는 양 (같은 표로 쏘는 세기 아래 바람도 화살은 밀린다. 그 몫은 내 표에 이미 들어 있을 뿐): 좌우 밀림 + 앞뒤 바람 + 누르는/올리는 바람
+  const ew = effW(), push = { z: fkw() * tailM(ew) * ew.z, y: fkx() * ew.x - (pShift() + pwShift()) };
+  const pMine = path3(L, apex, { z: -push.z, y: -push.y });   // 바람이 없을 때 갈 쪽으로 나가다, 날아가는 내내 밀려 맞는 자리로 휘어 들어온다
   T.pathMesh = tube3(pMine, 0xc2362b, 0.07, 1); dyn.add(T.pathMesh);
   const offC = Math.hypot(drift.z, drift.y) > 0.05;
-  if (offC) dyn.add(tube3(path3({ z: 0, y: CY }, apex, { z: sg.z, y: sg.y - CY }), 0x0b8a4e, 0.045, 0.55));   // 홍심에 맞는 길 (안내 자리로 쐈다면)
+  if (offC) dyn.add(tube3(path3({ z: 0, y: CY }, apex, { z: -push.z, y: -push.y }), 0x0b8a4e, 0.045, 0.55));   // 홍심에 맞는 길 (안내 자리로 쐈다면)
   dyn.add(onFace3(new THREE.RingGeometry(0.09, 0.16, 28), a, 0xc2362b, 0.012));
   const aw = f2w(a.y, a.z), al = T.label('내 표', '#9e2f22', 'rgba(255,255,255,.9)', 26); al.position.set(aw.x - 0.3, aw.y + 0.45, aw.z); al.scale.multiplyScalar(0.35); dyn.add(al);
   dyn.add(onFace3(new THREE.CircleGeometry(0.07, 24), L, 0x9e2f22, 0.016));
