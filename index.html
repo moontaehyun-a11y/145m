@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="color-scheme" content="light only">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3efe6">
 <meta name="apple-mobile-web-app-title" content="바람읽기">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
    PICTURE: 화면 전체를 채우는 과녁과 움직이는 표
    COLOUR and TYPE: 과녁의 흰 바탕·검은 띠·홍심 빨강, 한지색 바탕 / 시스템 고딕
    LAYOUT: 단계별 전체 화면, 과녁 위에 슬라이더가 떠 있는 구성 */
-:root{color-scheme:light only;--paper:#f3efe6;--ink:#211c18;--ink2:#6b6358;--line:#d8d0c2;--red:#c2362b;--blue:#1f5fbf;--ok:#2f7d4f;--hh:100px}
+:root{color-scheme:light dark;--paper:#f3efe6;--ink:#211c18;--ink2:#6b6358;--line:#d8d0c2;--red:#c2362b;--blue:#1f5fbf;--ok:#2f7d4f;--hh:100px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
 /* 습사 화면을 옆에 붙여 둔 200% 너비 판이 바깥으로 새면 안드로이드 Chrome이 화면 폭을 두 배로 잡아 창들이 오른쪽으로 밀린다 → 꼭 가둔다 */
@@ -102,7 +102,8 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 #vPers .hint[style]{font-size:11px;margin:-6px 0 4px 70px !important}
 .nudge{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:52px;min-height:48px;padding:3px 2px;font-size:13px;line-height:1.15;cursor:pointer;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:none}
 .nudge[hidden]{display:none !important}
-@media (prefers-color-scheme:dark){:root{color-scheme:light only;--paper:#f3efe6;--ink:#211c18}html,body{background:#f3efe6;color:#211c18}}
+/* 갤럭시(삼성 인터넷·Chrome) 다크 모드: '어두운 화면을 지원하는 페이지'로 알려 휴대폰이 강제로 검게 칠하지 않게 하고, 실제로는 늘 밝은 화면을 그린다 */
+@media (prefers-color-scheme:dark){:root{--paper:#f3efe6;--ink:#211c18}html,body{background:#f3efe6;color:#211c18}body *{color-scheme:light}}
 .nudge b{font-size:10.5px;font-weight:800}
 .nudge.pn{width:50px;min-height:46px;font-size:12.5px}.nudge.pn b{font-size:9.5px}#pDn{color:#b5651d}#pUp{color:#2f5f8f}
 .nudge small{font-size:9.5px;color:var(--ink2);font-weight:700;min-height:1em}
