@@ -830,6 +830,7 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 const blankSheet = () => Array.from({ length: 9 }, () => Array(5).fill(null));
 const TODAY0 = () => ({ step: 2, pw: 0, pressure: 1013, pRef: null, rho: null, tempC: 15, w: { x: 0, z: 0 }, wx: null, range: null, shots: [], hits: [], sheet: blankSheet(), date: null });
 let S = load('gukgung1-today', TODAY0());
+S.hits = [];   // 과녁 길게 눌러 찍던 예전 테스트 화살은 이제 쓰지 않는다: 남아 있으면 엉뚱한 점·제안이 나오므로 비운다
 const saveP = () => store('gukgung1-pers', P), saveS = () => store('gukgung1-today', S);
 var basePick = false;   // 개인 기준: 과녁에서 손으로 기준표 찍기 중
 let ptab = (() => { try { return localStorage.getItem('gukgung1-ptab') || 'wind'; } catch (e) { return 'wind'; } })();
@@ -1735,9 +1736,9 @@ $('persFactory').onclick = () => { P = { ...DEF }; saveP(); renderPers(); syncSl
 $('persFix').onclick = () => { DEF = { ...P }; store('gukgung1-def', DEF); toast(`지금 기준을 초기값으로 고정했습니다 (상하 ${cm(P.baseY)} · 좌우 ${cm(P.baseZ || 0)} · 고기압 ${Math.round(P.perHpa * 100)} · 저기압 ${Math.round(perOf(-1) * 100)} · 좌우바람 ${cm(P.kw)} · 앞뒤바람 ${cm(P.kx)} cm)`); };
 $('tutAgain').onclick = () => { closePers(); setTimeout(() => window.showTut && window.showTut(), 200); };
 // 지금 날씨 정보만 지우기 (기압·바람·기온·주변 기압·공기 밀도·하늘). 습사 기록·개인 기준은 그대로
-function clearWx(){ const keep = { sheet: S.sheet, hits: S.hits, date: S.date || today(), step: S.step }; S = Object.assign(TODAY0(), keep); saveS(); syncSliders(); renderWxCard(); renderHits(); draw(); }
+function clearWx(){ const keep = { sheet: S.sheet, hits: [], date: S.date || today(), step: S.step };   /* 다음 발 제안·자동 바람도 함께 사라진다 */ S = Object.assign(TODAY0(), keep); saveS(); syncSliders(); renderWxCard(); renderHits(); try { renderNext(); renderFix(); renderFlag(); } catch (e) {} draw(); }
 $('wxClear').onclick = () => { if (!S.wx && !S.w.x && !S.w.z && S.pressure === 1013 && !S.pw) { toast('지울 날씨 정보가 없습니다'); return; } clearWx(); toast('날씨 정보를 지웠습니다 — 기압 1013 hPa · 바람 없음'); };
-$('resetToday').onclick = () => { const keep = { sheet: S.sheet, hits: S.hits, date: S.date || today() }; S = Object.assign(TODAY0(), keep); saveS(); /* 기압·바람만 지우고 습사 기록은 그대로 */ closePers(); setStep(2); renderHits(); renderSheet(); toast('오늘 값만 지웠습니다 (개인 기준은 그대로)'); };
+$('resetToday').onclick = () => { const keep = { sheet: S.sheet, hits: [], date: S.date || today() }; S = Object.assign(TODAY0(), keep); saveS(); /* 기압·바람만 지우고 습사 기록은 그대로 */ closePers(); setStep(2); renderHits(); renderSheet(); toast('오늘 값만 지웠습니다 (개인 기준은 그대로)'); };
 
 // ---------- 날씨 (GPS → Open-Meteo) ----------
 const DIR16 = ['북', '북북동', '북동', '동북동', '동', '동남동', '남동', '남남동', '남', '남남서', '남서', '서남서', '서', '서북서', '북서', '북북서'];
@@ -2621,7 +2622,11 @@ $('sjUndo').onclick = () => {
 let sjArm = null;
 $('sjClr').onclick = () => {
   if (!sjArm) { $('sjClr').textContent = '한 번 더 누르면 지움'; sjArm = setTimeout(() => { sjArm = null; $('sjClr').textContent = '습사 지우기'; }, 2500); return; }
-  clearTimeout(sjArm); sjArm = null; $('sjClr').textContent = '습사 지우기'; S.sheet = blankSheet(); saveS(); renderSheet(); toast('습사를 지웠습니다');
+  clearTimeout(sjArm); sjArm = null; $('sjClr').textContent = '습사 지우기'; S.sheet = blankSheet();
+  // 화살 기록을 지우면 그 화살로 읽은 것도 모두 지운다: 예전 테스트 화살, 다음 발 제안(파란 십자), 화살로 읽어 자동으로 넣은 바람
+  S.hits = []; S.nextSug = null; S.nextShow = false;
+  if (S.wAuto && !S.wManual) { S.w = { x: 0, z: 0 }; S.pw = 0; } delete S.wAuto; delete S.wEst;
+  saveS(); try { logSave3(); } catch (e) {} /* 달력의 오늘 기록도 비움 */ renderSheet(); try { renderNext(); renderWxCard(); renderFix(); syncSliders(); renderFlag(); } catch (e) {} draw(); toast('습사와 그 화살로 읽은 바람·다음 발 제안을 지웠습니다');
 };
 
 // ---------- 기록 달력: 습사를 날짜별로 자동 저장 ----------
