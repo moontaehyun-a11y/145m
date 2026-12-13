@@ -547,7 +547,7 @@ header .htw{display:flex!important;align-items:baseline;gap:6px;flex:1}header .h
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="aimMode" id="aimMode"><button type="button" data-m="wind">🌬 바람 설정</button><button type="button" data-m="aim">🎯 내 표 설정</button></div>
       <div class="tabW" id="tabW"><div class="wsum" id="wSum"></div><div class="flagRow" id="flagRow"></div><div class="wread" id="wRead" hidden></div><div class="pinfo" id="pInfo"></div><button class="btn" id="w3dBtn" type="button" style="width:100%;margin:2px 0 6px">🧊 바람 구조 3D로 보기</button><div class="hint" style="margin:2px 0 6px">화면 가장자리 버튼으로 현장 바람을 맞추세요. <b>바람을 바꿔도 내 표는 움직이지 않습니다.</b></div></div>
-      <div class="fixRow" id="fixRow" hidden><span class="fxn">↔ 좌우 바람</span><button type="button" class="fxb" id="fixZm">−</button><b id="fixZv"></b><button type="button" class="fxb" id="fixZp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↕ 앞뒤 바람</span><button type="button" class="fxb" id="fixXm">−</button><b id="fixXv"></b><button type="button" class="fxb" id="fixXp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↗ 앞 대각</span><button type="button" class="fxb" id="fixHm">−</button><b id="fixHv"></b><button type="button" class="fxb" id="fixHp">+</button><span>옆으로 더 밀림</span><span class="fxbr"></span><span class="fxn">↘ 뒤 대각</span><button type="button" class="fxb" id="fixAm">−</button><b id="fixAv"></b><button type="button" class="fxb" id="fixAp">+</button><span>옆으로 더 밀림</span><span class="fxbr"></span><button type="button" class="fxl" id="fixLearn">📈 내 기록으로 안내선</button><span class="fixSt" id="fixSt"></span></div>
+      <div class="fixRow" id="fixRow" hidden><span class="fxn">↔ 좌우 바람</span><button type="button" class="fxb" id="fixZm">−</button><b id="fixZv"></b><button type="button" class="fxb" id="fixZp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↕ 앞뒤 바람</span><button type="button" class="fxb" id="fixXm">−</button><b id="fixXv"></b><button type="button" class="fxb" id="fixXp">+</button><span>까지 같은 표</span><span class="fxbr"></span><span class="fxn">↗ 앞 대각</span><button type="button" class="fxb" id="fixHm">−</button><b id="fixHv"></b><button type="button" class="fxb" id="fixHp">+</button><span>옆으로 더 밀림</span><span class="fxbr"></span><span class="fxn">↘ 뒤 대각</span><button type="button" class="fxb" id="fixAm">−</button><b id="fixAv"></b><button type="button" class="fxb" id="fixAp">+</button><span>옆으로 더 밀림</span><span class="fxbr"></span><span class="fxn">⬍ 누르는·올리는</span><button type="button" class="fxb" id="fixPm">−</button><b id="fixPv"></b><button type="button" class="fxb" id="fixPp">+</button><span>1칸마다 옆으로 더 밀림</span><span class="fxbr"></span><button type="button" class="fxl" id="fixLearn">📈 내 기록으로 안내선</button><span class="fixSt" id="fixSt"></span></div>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
       <div class="row btnrow"><button class="btn tog" id="wxBtn" hidden title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="dotBtn" title="안내선 위 지난 기록 점 보이기/숨기기"><span class="bi">⦁</span>기록 점</button><button class="btn tog" id="testBtn" hidden title="테스트로 쏴서 표 점검하기"><span class="bi">🎯</span>표 테스트</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>바람 지우기</button><button class="btn tog" id="rhoBtn" title="공기밀도 직접 넣기"><span class="bi">🌡</span>공기밀도</button></div>
@@ -869,7 +869,11 @@ const tailAmp = () => P.tailAmp ?? 0.4;
 const headAmp = () => P.headAmp ?? 0.4;   // 앞에서 비스듬히 오는 바람도 옆으로 더 민다
 const tailM = w => { const sp = Math.hypot(w.x, w.z); return sp < 0.05 ? 1 : 1 + tailAmp() * Math.max(0, w.x) / sp + headAmp() * Math.max(0, -w.x) / sp; };
 // 바람 w일 때 기본표에서 겨눌 곳을 얼마나 옮길지 (m): 좌우는 바람 반대쪽, 앞뒤는 맞바람이면 위·뒷바람이면 아래
-const aimOff = w => ({ dz: -fkw() * tailM(w) * exW(w.z, fixTz()), dy: -fkx() * exW(w.x, fixTx()) });
+// 누르는·올리는 바람은 높이뿐 아니라 옆으로도 더 민다 (높이 뜬 화살이 위쪽의 센 바람을 맞고, 하강·상승 기류가 바람을 섞어 경로를 흔든다): 1칸마다 P.pressAmp(기본 12%)
+const pressAmp = () => P.pressAmp ?? 0.12, pM = n => 1 + pressAmp() * Math.abs(n || 0);
+// 화살이 실제로 받는 옆바람 = 옆바람 × 대각 보정 × 누르는·올리는 보정. 이 세기가 '같은 표' 세기를 넘친 만큼 표를 옮긴다
+const latW = (w, n = pTotN()) => w.z * tailM(w) * pM(n);
+const aimOff = w => ({ dz: -fkw() * exW(latW(w), fixTz()), dy: -fkx() * exW(w.x, fixTx()) });
 // 안내선 기준 자리: 내 표와 상관없이 고정 (⚙ 기본표, 내 기록 '모두 적용'으로만 바뀜) + 기압·공기밀도·누르는/올리는 바람
 // 안내선 기준 자리: 기록으로 맞춘 자리(홍심에 맞히려면 겨눌 곳 = 홍심 − 버릇)가 있으면 그것, 없으면 ⚙ 기본표. ⚙ 기본표를 바꾸면 기본표로 돌아간다
 const gdA = () => { const L = P.gdL; if (L && L.bz === (P.baseZ || 0) && L.by === P.baseY) return { z: L.z, y: L.y }; return { z: P.baseZ || 0, y: P.baseY }; };
@@ -1529,7 +1533,7 @@ function renderFix(){
   { const ws = windSug(), m0 = myAim(); let extra = '';
     if (ws) { const dz = cm(ws.z - m0.z), dy = cm(ws.y - m0.y); extra = `<small style="color:#5b2a9a;font-weight:800">🟣 바람 추천: 내 표에서 ${[dy && `${dy > 0 ? '위' : '아래'} ${Math.abs(dy)}`, dz && `${dz > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(dz)}`].filter(Boolean).join(' · ')} cm</small>`; }
     $('wBadge').innerHTML = $('wSum').innerHTML + extra; }
-  $('fixAv').textContent = `${Math.round(tailAmp() * 100)}%`; $('fixHv').textContent = `${Math.round(headAmp() * 100)}%`; $('fixZv').textContent = `${fixTz().toFixed(1)} m/s`; $('fixXv').textContent = `${fixTx().toFixed(1)} m/s`;
+  $('fixAv').textContent = `${Math.round(tailAmp() * 100)}%`; $('fixPv').textContent = `${Math.round(pressAmp() * 100)}%`; $('fixHv').textContent = `${Math.round(headAmp() * 100)}%`; $('fixZv').textContent = `${fixTz().toFixed(1)} m/s`; $('fixXv').textContent = `${fixTx().toFixed(1)} m/s`;
   const m = myAim(), g = sugg(), dz = cm(g.z - m.z), dy = cm(g.y - m.y);
   const mv = [dy && `${dy > 0 ? '위로' : '아래로'} ${Math.abs(dy)} cm`, dz && `${dz > 0 ? '오른쪽으로' : '왼쪽으로'} ${Math.abs(dz)} cm`].filter(Boolean).join(', ');
   $('fixSt').innerHTML = `지금 좌우 ${Math.abs(w.z).toFixed(1)} · 앞뒤 ${Math.abs(w.x).toFixed(1)} m/s`;
@@ -1544,6 +1548,7 @@ $('dotBtn').onclick = () => { if (!guide) { toast('기록 점은 〰 안내선 �
   showDots = !showDots; try { localStorage.setItem('gukgung1-dots', showDots ? '1' : '0'); } catch (e) {} renderFix(); draw(); toast(showDots ? '기록 점을 보입니다' : '기록 점을 숨겼습니다 (안내선은 그대로)'); };
 $('flagRow').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = b.dataset.p; S.flag = p === 'none' || (S.flag != null && (S.flag + 180) % 360 === +p) ? null : (+p + 180) % 360; saveS(); renderFlag(); try { renderNext(); } catch (er) {} });
 [['fixHm', -0.1], ['fixHp', 0.1]].forEach(([id, d]) => $(id).onclick = () => { P.headAmp = Math.round(clamp(headAmp() + d, 0, 1.5) * 10) / 10; saveP(); renderFix(); syncSliders(); renderWxCard(); draw(); });
+[['fixPm', -0.02], ['fixPp', 0.02]].forEach(([id, d]) => $(id).onclick = () => { P.pressAmp = Math.round(clamp(pressAmp() + d, 0, 0.5) * 100) / 100; saveP(); renderFix(); syncSliders(); renderWxCard(); try { renderNext(); } catch (e) {} draw(); });
 [['fixAm', -0.1], ['fixAp', 0.1]].forEach(([id, d]) => $(id).onclick = () => { P.tailAmp = Math.round(clamp(tailAmp() + d, 0, 1.5) * 10) / 10; saveP(); renderFix(); syncSliders(); renderWxCard(); draw(); });
 [['fixZm', 'z', -0.5], ['fixZp', 'z', 0.5], ['fixXm', 'x', -0.5], ['fixXp', 'x', 0.5]].forEach(([id, ax, d]) => $(id).onclick = () => { if (ax === 'z') P.fixTz = clamp(fixTz() + d, 0, 8); else P.fixTx = clamp(fixTx() + d, 0, 8); saveP(); renderFix(); syncSliders(); renderWxCard(); draw(); });
 // ---------- 내 기록으로 안내선: 그때 바람 + 겨눈 표 + 맞은 자리로 '얼마까지 안 밀리고, 그 뒤로 얼마나 밀리는지' 찾기 ----------
@@ -1552,7 +1557,7 @@ function fixData(){
   const out = [], L = logLoad3(), sheets = Object.keys(L.days).sort().map(d => d === S.date ? null : L.days[d].sheet).filter(Boolean); sheets.push(S.sheet);
   sheets.forEach(sh => sh.forEach(r => r.forEach(c => { if (!c || c.miss || c.z == null || !c.ap || !c.wd) return;
     const oz = c.z - c.ap.z, oy = c.y - (c.ap.y - vsOf(c)), sp = Math.hypot(c.wd.x, c.wd.z);
-    if (Math.abs(oz) > 4 || Math.abs(oy) > 5) return; out.push({ oz, oy, wx: c.wd.x, wz: c.wd.z, sp }); })));
+    if (Math.abs(oz) > 4 || Math.abs(oy) > 5) return; out.push({ oz, oy, wx: c.wd.x, wz: c.wd.z, wzE: latW(c.wd, c.wd.pn ?? c.wd.pw ?? 0), sp }); })));
   return out;
 }
 function fixFit(D){
@@ -1560,7 +1565,7 @@ function fixFit(D){
   const fit = (xs, ys) => { const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n; let sxx = 0, sxy = 0; xs.forEach((x, i) => { sxx += (x - mx) ** 2; sxy += (x - mx) * (ys[i] - my); });
     const k = sxx > 1e-6 ? sxy / sxx : 0, c = my - k * mx; let e = 0; xs.forEach((x, i) => { e += (ys[i] - c - k * x) ** 2; }); return { k, c, e, sxx }; };
   const axis = (wk, ok) => { let best = null; for (let T = 0; T <= 6.001; T += 0.5) { const r = fit(D.map(d => exW(d[wk], T)), D.map(d => d[ok])); if (r.sxx > 1e-3 && (!best || r.e < best.e - 1e-9)) best = { ...r, T }; } return best || { ...fit(D.map(() => 0), D.map(d => d[ok])), T: 3 }; };
-  const z = axis('wz', 'oz'), x = axis('wx', 'oy');
+  const z = axis('wzE', 'oz'), x = axis('wx', 'oy');   /* 좌우는 대각·누르는/올리는 보정을 거친 바람으로 */
   return { Tz: z.T, Tx: x.T, kz: z.k, kx: x.k, cz: z.c, cy: x.c, sz: z.sxx, sy: x.sxx, e: z.e + x.e, rms: Math.sqrt((z.e + x.e) / D.length / 2) };
 }
 let fixRes = null;
@@ -1572,7 +1577,7 @@ $('fixLearn').onclick = () => {
   const strong = D.filter(d => d.sp >= 2).length, top = D.length ? Math.max(...D.map(d => d.sp)) : 0;
   if (D.length < 10 || top < 2) { fixRes = null; $('fixLBtns').hidden = true;
     body.innerHTML = `쓸 수 있는 기록이 <b>${D.length}발</b>입니다 (가장 센 바람 ${top.toFixed(1)} m/s).<br>바람이 약한 날과 센 날을 섞어 <b>10발 이상</b> 쌓이면 만들 수 있습니다.<br><span class="hint">일시천금에서 맞은 자리에 놓은 발만 씁니다 (위치 모름·MISS 제외). 이번 업데이트 뒤에 쏜 발부터 쌓입니다.</span>`; return; }
-  const r = fixRes = fixFit(D), cmz = cm(r.kz), cmx = cm(r.kx), sp0 = D.filter(d => Math.abs(d.wz) <= r.Tz && Math.abs(d.wx) <= r.Tx);
+  const r = fixRes = fixFit(D), cmz = cm(r.kz), cmx = cm(r.kx), sp0 = D.filter(d => Math.abs(d.wzE) <= r.Tz && Math.abs(d.wx) <= r.Tx);
   const spread = sp0.length ? Math.round(Math.sqrt(sp0.reduce((a, d) => a + (d.oz - r.cz) ** 2 + (d.oy - r.cy) ** 2, 0) / sp0.length) * 100) : null;
   const ok = D.length >= 20 && strong >= 6;
   $('fixLBtns').hidden = false;
@@ -2273,7 +2278,7 @@ function update3d(){
   // 버전1: 내 표로 쏘면 어디에 맞을지 = 홍심 + (내 표 − 홍심에 맞히려면 겨눌 곳). 바람·간격·같은 표·대각 % 모두 반영
   const a = aim(), sg = sugg(), L = { z: a.z - sg.z, y: CY + a.y - sg.y }, apex = 11, drift = { z: L.z, y: L.y - CY };
   // 실제로 바람이 미는 양 (같은 표로 쏘는 세기 아래 바람도 화살은 밀린다. 그 몫은 내 표에 이미 들어 있을 뿐): 좌우 밀림 + 앞뒤 바람 + 누르는/올리는 바람
-  const ew = effW(), push = { z: 1.2 * tailM(ew) * ew.z, y: 0.5 * ew.x - 3 * (pShift() + pwShift()) };   /* 145 m·약 3.7초 비행이면 옆바람 1 m/s에 화살은 1 m 남짓 밀린다 (대략값) */
+  const ew = effW(), push = { z: 1.2 * latW(ew), y: 0.5 * ew.x - 3 * (pShift() + pwShift()) };   /* 145 m·약 3.7초 비행이면 옆바람 1 m/s에 화살은 1 m 남짓 밀린다 (대략값) */
   const pMine = path3(L, apex, { z: -push.z, y: -push.y });   // 바람이 없을 때 갈 쪽으로 나가다, 날아가는 내내 밀려 맞는 자리로 휘어 들어온다
   T.pathMesh = tube3(pMine, 0xc2362b, 0.07, 1); dyn.add(T.pathMesh);
   const offC = Math.hypot(drift.z, drift.y) > 0.05;
@@ -2358,7 +2363,7 @@ function cellSVG(c, ox){   // ox: 기록된 칸은 과녁을 연하게 하고 �
 function dropHit(c){ if (c && c.t && !c.manual) { const i = (S.hits || []).findIndex(p => p.t === c.t); if (i >= 0) S.hits.splice(i, 1); } }
 // 순마다 바람: 한 발 기록할 때 그 순간 후찰풍세의 바람(맞·순·좌·우)을 함께 남기고, 순 번호 아래에 보여 준다
 const aimSnap = () => { try { const a = aim(); return { z: Math.round(a.z * 100) / 100, y: Math.round(a.y * 100) / 100 }; } catch (e) { return null; } };
-const windSnap = () => ({ x: Math.round(S.w.x * 10) / 10, z: Math.round(S.w.z * 10) / 10, pw: S.pw || 0 });
+const windSnap = () => ({ x: Math.round(S.w.x * 10) / 10, z: Math.round(S.w.z * 10) / 10, pw: S.pw || 0, pn: pTotN() });
 const wShort = w => { if (!w) return ''; const a = []; if (Math.abs(w.x) >= 0.1) a.push(`${w.x < 0 ? '맞' : '순'}${Math.abs(w.x).toFixed(1)}`); if (Math.abs(w.z) >= 0.1) a.push(`${w.z > 0 ? '좌' : '우'}${Math.abs(w.z).toFixed(1)}`); return a.length ? a.join(' ') : '무풍'; };
 // 바람 화살표: 위 = 과녁 쪽. 화살표는 바람이 불어 가는 방향, 길이·굵기·색은 세기
 const windCol = sp => sp < 1.5 ? '#6f8f6a' : sp < 3 ? '#2864dc' : sp < 5 ? '#e08a00' : '#c62828';
@@ -2394,8 +2399,8 @@ function arrowRead(){
   const kz = P.kw, kx = P.kx, Tz = fixTz(), Tx = fixTx();
   const rz = wavg('rz'), ryM = R.reduce((a, o) => a + o.ry, 0) / n, ryF = n > 1 ? Math.sqrt(R.reduce((a, o) => a + (o.ry - ryM) ** 2, 0) / n) : null;
   // 옆바람: 좌우로 밀린 양 → '같은 표' 세기 + 넘친 만큼
-  const fc = S.flag != null ? Math.cos(S.flag * Math.PI / 180) : 0, kzE = kz * (1 + tailAmp() * Math.max(0, -fc) + headAmp() * Math.max(0, fc));   // 깃발이 뒤·앞 대각이면 옆으로 더 밀리는 만큼 바람은 작게 읽는다   // 깃발이 뒤쪽이면 옆으로 더 밀리는 만큼 바람은 작게 읽는다
-  const wzA = Math.abs(rz) < 0.06 ? null : Tz + Math.abs(rz) / kzE, wz = wzA == null ? 0 : Math.sign(rz) * wzA;
+  const fc = S.flag != null ? Math.cos(S.flag * Math.PI / 180) : 0, mE = (1 + tailAmp() * Math.max(0, -fc) + headAmp() * Math.max(0, fc)) * pM(pTotN());   // 깃발이 뒤·앞 대각이면 옆으로 더 밀리는 만큼 바람은 작게 읽는다   // 깃발이 뒤쪽이면 옆으로 더 밀리는 만큼 바람은 작게 읽는다
+  const wzA = Math.abs(rz) < 0.06 ? null : (Tz + Math.abs(rz) / kz) / mE,   /* 대각·누르는/올리는 바람으로 더 밀린 만큼 실제 옆바람은 작게 */ wz = wzA == null ? 0 : Math.sign(rz) * wzA;
   // 깃발 방향이 있으면: 앞뒤 바람 = 옆바람 × (앞뒤 성분 ÷ 옆 성분)
   let wx = null, flagNote = '';
   if (S.flag != null) { const a = S.flag * Math.PI / 180, ux = -Math.cos(a), uz = -Math.sin(a);
@@ -2416,7 +2421,7 @@ function arrowRead(){
   const lastAvg = k => same0(k) ? (last[k] + R[n - 2][k]) / 2 : last[k];
   let ez = a0.z + cb.z + lastAvg('rz'), ey = a0.y + cb.y + lastAvg('ry') - CY;
   const auto = S.wAuto && Math.abs(S.wAuto.x - S.w.x) < 0.05 && Math.abs(S.wAuto.z - S.w.z) < 0.05;   // 화살로 읽어 자동으로 넣은 바람이면 이미 반영된 것
-  if (lw && !auto) { ez += kz * (tailM(w0) * exW(w0.z, Tz) - tailM(lw) * exW(lw.z, Tz)); ey += kx * (exW(w0.x, Tx) - exW(lw.x, Tx)); }   // 그 뒤로 바람을 직접 바꿔 넣었으면 그 차이도
+  if (lw && !auto) { ez += kz * (exW(latW(w0), Tz) - exW(latW(lw, lw.pn ?? pTotN()), Tz)); ey += kx * (exW(w0.x, Tx) - exW(lw.x, Tx)); }   // 그 뒤로 바람을 직접 바꿔 넣었으면 그 차이도
   const same = k => n >= 2 && Math.sign(last[k]) === Math.sign(R[n - 2][k]) && Math.abs(last[k]) > 0.05 && Math.abs(R[n - 2][k]) > 0.05;
   const fz = same('rz') ? 0.7 : 0.5, fy = same('ry') ? 0.7 : 0.5;
   // 방금 화살이 홍심 근처(홍심 둘레 한 뼘 안)면 표를 옮기지 않는다. 과녁 테두리 쪽에 맞으면 맞았어도 가운데로 오게 고친다. 옮길 양이 10 cm 안쪽이면 그대로
@@ -2424,7 +2429,7 @@ function arrowRead(){
   let mz = keep ? 0 : -fz * ez, my = keep ? 0 : -fy * ey; if (Math.abs(mz) < 0.1) mz = 0; if (Math.abs(my) < 0.1) my = 0;
   const nx = { z: Math.round(clamp(a0.z + mz, -3, 3) * 100) / 100, y: Math.round(clamp(a0.y + my, -3, 8) * 100) / 100 };
   const confZ = n >= 3 && Math.abs(rz) > 0.06 ? '높음' : n >= 2 ? '보통' : '낮음', confY = (wx != null && n >= 2) || n >= 4 ? '보통' : '낮음';
-  return { keep, n, last, rz, ryM, ryF, wz, wzA, wx, dyHW, press, pressN, flagNote, nx, fz, fy, confZ, confY, Tz };
+  return { keep, n, last, rz, ryM, ryF, wz, wzA, wx, dyHW, press, pressN, flagNote, nx, fz, fy, confZ, confY, Tz: Tz / mE };   /* 보여 줄 '같은 표' 세기도 실제 옆바람 기준 */
 }
 const cmS = (v, pos, neg) => { const c = cm(v); return c ? `${c > 0 ? pos : neg} ${Math.abs(c)} cm` : ''; };
 function readHTML(R, short){
