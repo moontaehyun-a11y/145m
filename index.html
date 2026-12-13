@@ -2595,13 +2595,16 @@ function magClose(){
   if (!mag) return; const { r, a, where, fx, fy } = mag; mag = null; $('mag').hidden = true;
   setTimeout(() => { lpCellFired = false; }, 450);   // 끌고 뗀 뒤 클릭이 안 오는 기기도 있어, 다음 짧은 누르기가 막히지 않게
   const c = S.sheet[r][a];
+  // 이미 기록한 칸을 다시 고쳐 놓을 때는 '그 화살을 쏜 때'의 표·바람·시각을 그대로 둔다.
+  // (첫 기록 뒤에 표를 옮기거나 바람이 자동으로 바뀌었어도, 고친 기록이 옮긴 표로 쏜 것처럼 되면 표가 또 옮겨져 엉뚱해진다)
+  const was = c && c.ap ? { t: c.t, wd: c.wd, ap: c.ap, fm: c.fm } : null, snap = () => was || { t: Date.now(), wd: windSnap(), ap: aimSnap(), fm: isFix() ? 1 : 0 };
   if (where === 'in') {
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
-    S.nextShow = !(c && c.miss); dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
+    S.nextShow = !(c && c.miss); dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), manual: true, vs: 0, ...snap(), ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'zh' || where === 'zx') {   // 위치 모름: ○ / × 로만
-    dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0, ...(c && c.miss ? { miss: true } : {}) };
+    dropHit(c); S.sheet[r][a] = { hit: where === 'zh', manual: true, vs: 0, ...snap(), ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'mh' || where === 'mx') {   // 실수한 발: MISS로 남기고 적중률에서 뺀다
-    dropHit(c); S.sheet[r][a] = { hit: where === 'mh', miss: true, t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), vs: 0, fm: isFix() ? 1 : 0 };
+    dropHit(c); S.sheet[r][a] = { hit: where === 'mh', miss: true, manual: true, vs: 0, ...snap() };
     toast(`${r + 1}순 ${a + 1}시 실수(MISS) ${where === 'mh' ? '관중' : '맞지 않음'} — 적중률에서 뺍니다`);
   } else return;
   saveS(); renderSheet(); renderHits(); draw();
